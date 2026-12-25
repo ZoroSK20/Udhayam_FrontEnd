@@ -1,0 +1,11 @@
+.events-page {
+  min-height: 100svh;
+  background: var(--color-event-red);
+}
+
+/* Solid dark navbar backdrop so top nav pills & CTA stay legible above the black-to-red scallop cut */
+.events-page-top {
+  height: clamp(86px, 9.5vh, 102px);
+  width: 100%;
+  background: var(--color-countdown-bg);
+}

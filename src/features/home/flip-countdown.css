@@ -1,0 +1,548 @@
+.countdown {
+  position: relative;
+  min-height: 92svh;
+  background-color: var(--color-countdown-bg);
+  color: var(--color-pure-white);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(2rem, 5vh, 3.5rem) clamp(1.25rem, 3.8vw, 3.5rem) clamp(2.75rem, 6vh, 4.25rem);
+  overflow: hidden;
+}
+
+.countdown-inner {
+  width: min(100%, 1480px);
+  margin-inline: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Top Strip */
+.countdown-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--color-countdown-rule);
+}
+
+.countdown-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
+.countdown-brand-mark {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(1.6rem, 2.3vw, 2.2rem);
+  letter-spacing: -0.09em;
+  line-height: 1;
+  color: var(--color-pure-white);
+}
+
+.countdown-brand-mark span {
+  color: var(--color-fire);
+}
+
+.countdown-brand-name {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(0.75rem, 1vw, 0.92rem);
+  letter-spacing: 0.14em;
+  color: var(--color-pure-white);
+}
+
+.countdown-venue {
+  font-size: clamp(0.68rem, 0.85vw, 0.78rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--color-pale);
+}
+
+/* Hanging Photorealistic Web & Cards Stage */
+.countdown-stage {
+  position: relative;
+  width: 100%;
+  margin: clamp(1.5rem, 4vh, 3rem) auto 0;
+  display: flex;
+  justify-content: center;
+}
+
+.countdown-rail-wrap {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding-top: 8px;
+}
+
+/* Hollow Bold Pipe System:
+   z-index 7: spider behind pipe
+   z-index 8: hanging spiderwebs
+   z-index 9: dark interior pipe bore
+   z-index 10: spider traveling THROUGH inside of pipe
+   z-index 11: solid steel pipe shell + cutaway windows + open mouths
+   z-index 14: spider in front / on top / rappelling down webs */
+.countdown-pipe-bore {
+  position: absolute;
+  top: -4px;
+  left: -8px;
+  right: -8px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-pipe-bore);
+  border-top: 2px solid var(--color-pipe-shadow);
+  border-bottom: 2px solid var(--color-pipe-shadow);
+  pointer-events: none;
+  z-index: 9;
+}
+
+.countdown-pipe-front {
+  position: absolute;
+  top: -4px;
+  left: -10px;
+  right: -10px;
+  height: 18px;
+  display: flex;
+  align-items: stretch;
+  pointer-events: none;
+  z-index: 11;
+}
+
+.pipe-mouth {
+  flex: 0 0 10px;
+  border-radius: 50%;
+  background: var(--color-pipe-bore);
+  border: 2px solid var(--color-pipe-highlight);
+  box-shadow: 0 2px 0 var(--color-pipe-shadow);
+}
+
+.pipe-shell {
+  position: relative;
+  flex: 1 1 0;
+  background: var(--color-pipe-body);
+  border-top: 2px solid var(--color-pipe-highlight);
+  border-bottom: 3px solid var(--color-pipe-shadow);
+}
+
+.pipe-sheen {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--color-pipe-sheen);
+  opacity: 0.78;
+}
+
+.pipe-slot {
+  flex: 0 0 12%;
+  border-top: 3px solid var(--color-pipe-highlight);
+  border-bottom: 3px solid var(--color-pipe-shadow);
+  border-inline: 2px solid var(--color-pipe-collar);
+  background: transparent;
+}
+
+/* 2D Spider & Silk Dragline */
+.spider-dragline {
+  position: absolute;
+  top: 10px;
+  width: 1.5px;
+  height: 0;
+  opacity: 0;
+  translate: -50% 0;
+  background: var(--color-silk);
+  pointer-events: none;
+  z-index: 13;
+}
+
+.spider-actor {
+  position: absolute;
+  left: 3%;
+  top: -7px;
+  width: clamp(32px, 2.9vw, 42px);
+  height: clamp(32px, 2.9vw, 42px);
+  translate: -50% -50%;
+  transform-origin: center center;
+  pointer-events: none;
+  z-index: 14;
+}
+
+.spider-sprite {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+
+.countdown-groups {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(1.1rem, 2.8vw, 2.5rem);
+}
+
+.countdown-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.countdown-pair {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.35rem, 0.65vw, 0.55rem);
+}
+
+/* Hanging Realistic Web + Card Unit */
+.tile-hang {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: web-sway 5.8s ease-in-out infinite;
+  animation-delay: var(--sway-delay, 0s);
+}
+
+.tile-hang.is-flipping {
+  animation: web-recoil 0.42s var(--ease-out);
+}
+
+@keyframes web-sway {
+  0%,
+  100% {
+    transform: rotate(-0.4deg);
+  }
+  50% {
+    transform: rotate(0.4deg);
+  }
+}
+
+@keyframes web-recoil {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(2.5px) rotate(-0.65deg);
+  }
+  65% {
+    transform: translateY(-1px) rotate(0.35deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+.tile-web-img {
+  position: relative;
+  width: clamp(78px, 9.2vw, 134px);
+  height: auto;
+  display: block;
+  margin-bottom: -14px;
+  z-index: 8;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tile-web-img.is-mirrored {
+  transform: scaleX(-1);
+}
+
+/* Mechanical Split-Flap Tile */
+.flip-tile {
+  position: relative;
+  width: clamp(68px, 8.2vw, 118px);
+  height: clamp(92px, 11vw, 158px);
+  background: var(--color-ticket);
+  border: 1px solid var(--color-ticket-edge);
+  border-radius: clamp(6px, 0.8vw, 10px);
+  box-shadow: 0 8px 0 var(--color-countdown-card-shadow);
+  perspective: 520px;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Metallic Grommet Eyelet */
+.tile-eyelet {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: clamp(8px, 0.85vw, 11px);
+  height: clamp(8px, 0.85vw, 11px);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--color-countdown-bg);
+  border: 2px solid var(--color-eyelet-rim);
+  box-shadow: 0 1px 0 var(--color-pure-white);
+  z-index: 6;
+}
+
+.tile-eyelet::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  border-top: 1.5px solid var(--color-silk);
+}
+
+.tile-half,
+.tile-flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: var(--color-ticket);
+  color: var(--color-ink);
+  font-family: var(--font-countdown);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(3.4rem, 6vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  backface-visibility: hidden;
+}
+
+.tile-half span,
+.tile-flap span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0.07em;
+}
+
+.tile-half--top,
+.tile-flap--top {
+  top: 0;
+  border-radius: clamp(6px, 0.8vw, 10px) clamp(6px, 0.8vw, 10px) 0 0;
+}
+
+.tile-half--top span,
+.tile-flap--top span {
+  top: 0;
+}
+
+.tile-half--bottom,
+.tile-flap--bottom {
+  bottom: 0;
+  border-radius: 0 0 clamp(6px, 0.8vw, 10px) clamp(6px, 0.8vw, 10px);
+}
+
+.tile-half--bottom span,
+.tile-flap--bottom span {
+  bottom: 0;
+}
+
+.tile-flap--top {
+  z-index: 4;
+  transform-origin: bottom center;
+  animation: flap-down 0.21s ease-in forwards;
+}
+
+.tile-flap--bottom {
+  z-index: 5;
+  transform-origin: top center;
+  transform: rotateX(90deg);
+  animation: flap-up 0.21s 0.2s ease-out forwards;
+}
+
+@keyframes flap-down {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes flap-up {
+  from {
+    transform: rotateX(90deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+
+/* Center Split Seam & Side Hinges */
+.tile-seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--color-ticket-seam);
+  z-index: 6;
+}
+
+.tile-hinge {
+  position: absolute;
+  top: calc(50% - 4px);
+  width: 5px;
+  height: 8px;
+  background: var(--color-ink);
+  z-index: 7;
+}
+
+.tile-hinge--left {
+  left: 0;
+  border-radius: 0 2px 2px 0;
+}
+
+.tile-hinge--right {
+  right: 0;
+  border-radius: 2px 0 0 2px;
+}
+
+.countdown-label {
+  font-family: var(--font-body);
+  font-size: clamp(0.62rem, 0.78vw, 0.75rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--color-pale);
+  text-transform: uppercase;
+}
+
+/* Clean Architectural COUNTDOWN Title with Staggered Rolling-Letter Animation */
+.countdown-heading {
+  margin: clamp(1.75rem, 4.5vh, 3rem) auto 0;
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.14em;
+  text-align: center;
+  font-family: var(--font-countdown);
+  font-style: normal;
+  font-weight: 800;
+  font-size: clamp(3.2rem, 11.5vw, 10.5rem);
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cd-roll-char {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.cd-roll-track {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  transition: transform 0.52s cubic-bezier(0.76, 0, 0.24, 1);
+  transition-delay: calc(var(--char-i, 0) * 48ms);
+}
+
+.countdown-heading:hover .cd-roll-track,
+.countdown-heading:focus-visible .cd-roll-track,
+.countdown-heading.is-rolled .cd-roll-track {
+  transform: translateY(-50%);
+}
+
+.cd-roll-face {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.cd-roll-face--top {
+  color: var(--color-ticket);
+}
+
+.cd-roll-face--bot {
+  color: var(--color-event-accent);
+}
+
+/* Mobile & Narrow Viewports (360px safe) */
+@media (max-width: 720px) {
+  .countdown {
+    min-height: auto;
+    padding: 2rem var(--space-2) 2.75rem;
+  }
+
+  .countdown-pipe-bore {
+    top: -2px;
+    left: -4px;
+    right: -4px;
+    height: 12px;
+  }
+
+  .countdown-pipe-front {
+    top: -3px;
+    left: -5px;
+    right: -5px;
+    height: 14px;
+  }
+
+  .pipe-mouth {
+    flex: 0 0 8px;
+  }
+
+  .spider-actor {
+    width: 26px;
+    height: 26px;
+  }
+
+  .countdown-groups {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    gap: 1.5rem 1.25rem;
+  }
+
+  .countdown-unit:nth-child(n + 3) {
+    position: relative;
+    padding-top: 4px;
+    border-top: 4px solid var(--color-pipe-body);
+  }
+
+  .tile-web-img {
+    width: clamp(64px, 18vw, 86px);
+    margin-bottom: -12px;
+  }
+
+  .flip-tile {
+    width: clamp(56px, 16vw, 76px);
+    height: clamp(78px, 22vw, 106px);
+  }
+
+  .tile-half,
+  .tile-flap {
+    font-size: clamp(2.8rem, 11.5vw, 3.9rem);
+  }
+
+  .countdown-heading {
+    margin-top: 2.25rem;
+    font-size: clamp(2.8rem, 15vw, 4.6rem);
+    gap: 0.12em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-hang,
+  .tile-flap--top,
+  .tile-flap--bottom {
+    animation: none;
+  }
+
+  .cd-roll-track {
+    transition: none;
+  }
+}

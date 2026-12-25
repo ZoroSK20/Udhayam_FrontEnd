@@ -1,0 +1,34 @@
+.recap-section {
+  position: relative;
+  background: var(--color-countdown-bg);
+  color: var(--color-event-cream);
+  font-family: var(--font-portal);
+}
+
+/* Plain black follow-up statement band right after the 3D tunnel scroll */
+.recap-statement {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(4rem, 10vh, 6.5rem) clamp(1.5rem, 5vw, 4.5rem);
+  background: var(--color-countdown-bg);
+}
+
+.recap-statement__text {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--font-portal);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 5.2vw, 4.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  color: var(--color-event-cream);
+}
+
+@media (max-width: 480px) {
+  .recap-statement {
+    min-height: 60svh;
+  }
+}

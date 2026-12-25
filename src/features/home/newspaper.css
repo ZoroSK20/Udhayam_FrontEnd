@@ -1,0 +1,350 @@
+/* Outer Section: 80% paper width + 20% plain black framing */
+.newspaper-section {
+  background: var(--color-countdown-bg);
+  padding: clamp(2rem, 4.5vh, 3.25rem) 10vw clamp(2.5rem, 5vh, 3.75rem);
+  display: flex;
+  justify-content: center;
+}
+
+.newspaper-sheet {
+  width: 80vw;
+  max-width: 100%;
+  background-color: var(--color-paper);
+  background-image: url('/media/newsprint-paper.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: var(--color-ink);
+  border: 2px solid var(--color-black);
+  box-shadow: 0 14px 0 var(--color-paper-shadow);
+  padding: clamp(0.65rem, 1.35vw, 1.15rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.32rem, 0.65vw, 0.5rem);
+}
+
+/* Compact Top Ear-Boxes */
+.paper-ears {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.45rem, 1.1vw, 0.9rem);
+}
+
+.paper-ear {
+  border: 1.5px solid var(--color-black);
+  background: var(--color-paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.paper-ear-body {
+  padding: clamp(0.22rem, 0.45vw, 0.4rem) 0.5rem;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.paper-ear-body span {
+  display: block;
+  font-family: var(--font-news);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.65rem, 0.95vw, 0.9rem);
+}
+
+.paper-ear-body strong {
+  display: block;
+  font-family: var(--font-tabloid);
+  font-weight: 400;
+  font-size: clamp(0.78rem, 1.35vw, 1.25rem);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.paper-ear-bar {
+  background: var(--color-black);
+  color: var(--color-paper);
+  text-align: center;
+  padding: 0.14rem 0.4rem;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(0.48rem, 0.65vw, 0.62rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Iconic Red Masthead */
+.paper-masthead {
+  position: relative;
+  background: var(--color-fire);
+  border-top: 3px solid var(--color-black);
+  border-bottom: 3px solid var(--color-black);
+  padding: clamp(0.22rem, 0.55vw, 0.45rem) clamp(0.5rem, 1.4vw, 1.2rem);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(0.4rem, 1.3vw, 1.1rem);
+}
+
+.paper-masthead-word {
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(1.65rem, 4.9vw, 4.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.015em;
+  color: var(--color-pure-white);
+  -webkit-text-stroke: clamp(1px, 0.11vw, 2px) var(--color-black);
+  text-shadow: 3px 3px 0 var(--color-black);
+  text-align: center;
+  user-select: none;
+}
+
+.paper-masthead-badge {
+  background: var(--color-black);
+  color: var(--color-pure-white);
+  padding: clamp(0.2rem, 0.45vw, 0.4rem) clamp(0.4rem, 0.85vw, 0.7rem);
+  transform: skewX(-8deg);
+  border: 2px solid var(--color-paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.paper-crest-svg {
+  width: clamp(28px, 4vw, 56px);
+  height: auto;
+  display: block;
+  transform: skewX(8deg);
+}
+
+/* Dateline Metadata */
+.paper-dateline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 3px double var(--color-black);
+  padding-bottom: 0.25rem;
+  font-family: var(--font-news);
+  font-weight: 700;
+  font-size: clamp(0.5rem, 0.72vw, 0.68rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Punchy Tabloid Headline + Stamp */
+.paper-lead-top {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.55rem, 1.25vw, 1rem);
+  padding-block: 0.15rem;
+}
+
+.paper-stamp {
+  flex: 0 0 auto;
+  background: var(--color-fire);
+  color: var(--color-pure-white);
+  border: 2px solid var(--color-black);
+  padding: clamp(0.24rem, 0.5vw, 0.45rem) clamp(0.45rem, 0.9vw, 0.75rem);
+  text-align: center;
+  line-height: 1.05;
+  font-family: var(--font-tabloid);
+  text-transform: uppercase;
+}
+
+.paper-stamp span {
+  display: block;
+  font-size: clamp(0.62rem, 0.95vw, 0.92rem);
+  letter-spacing: 0.06em;
+}
+
+.paper-stamp strong {
+  display: block;
+  font-size: clamp(0.78rem, 1.25vw, 1.2rem);
+  letter-spacing: 0.04em;
+}
+
+.paper-headline {
+  margin: 0;
+  flex: 1;
+  font-family: var(--font-tabloid);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 3.8vw, 3.65rem);
+  line-height: 0.95;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.paper-headline span {
+  color: var(--color-red);
+}
+
+/* Half-Height Broadsheet Split Body: [Photo | Editorial Columns] */
+.paper-body-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: clamp(0.65rem, 1.4vw, 1.2rem);
+  align-items: stretch;
+  border-top: 2px solid var(--color-black);
+  padding-top: clamp(0.45rem, 0.9vw, 0.75rem);
+}
+
+.paper-photo-frame {
+  margin: 0;
+  border: 2.5px solid var(--color-black);
+  background: var(--color-black);
+  display: flex;
+  flex-direction: column;
+}
+
+.paper-photo-frame img {
+  width: 100%;
+  height: clamp(180px, 25vw, 275px);
+  object-fit: cover;
+  object-position: center 35%;
+  display: block;
+}
+
+.paper-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-paper-dark);
+  color: var(--color-ink);
+  border-top: 2px solid var(--color-black);
+  padding: 0.24rem 0.5rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(0.48rem, 0.65vw, 0.62rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.paper-editorial {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.45rem;
+  border-left: 1.5px solid var(--color-black);
+  padding-left: clamp(0.65rem, 1.4vw, 1.2rem);
+}
+
+.paper-subhead {
+  margin: 0;
+  font-family: var(--font-news);
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(0.88rem, 1.35vw, 1.28rem);
+  line-height: 1.18;
+  border-bottom: 1.5px solid var(--color-black);
+  padding-bottom: 0.35rem;
+}
+
+.paper-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.55rem, 1vw, 0.9rem);
+  flex: 1;
+}
+
+.paper-columns p {
+  margin: 0;
+  font-family: var(--font-news);
+  font-size: clamp(0.72rem, 0.88vw, 0.88rem);
+  line-height: 1.42;
+  text-align: justify;
+}
+
+.paper-columns p:first-child {
+  border-right: 1px solid var(--color-black);
+  padding-right: clamp(0.55rem, 1vw, 0.9rem);
+}
+
+.paper-dropcap::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: clamp(2rem, 2.8vw, 2.65rem);
+  line-height: 0.82;
+  padding-right: 0.32rem;
+  padding-top: 0.08rem;
+  color: var(--color-red);
+}
+
+/* Bottom Red Tabloid Banner */
+.paper-footer-banner {
+  background: var(--color-fire);
+  color: var(--color-pure-white);
+  border: 2px solid var(--color-black);
+  text-align: center;
+  padding: clamp(0.28rem, 0.6vw, 0.45rem);
+  font-family: var(--font-tabloid);
+  font-size: clamp(0.78rem, 1.25vw, 1.2rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Tablet / Mobile (maintains 80% paper width cleanly) */
+@media (max-width: 900px) {
+  .paper-body-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .paper-editorial {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .paper-photo-frame img {
+    height: clamp(170px, 38vw, 240px);
+  }
+}
+
+@media (max-width: 650px) {
+  .newspaper-section {
+    padding: 1.5rem 10vw 2.25rem;
+  }
+
+  .newspaper-sheet {
+    width: 80vw;
+    padding: 0.6rem;
+    box-shadow: 0 8px 0 var(--color-paper-shadow);
+  }
+
+  .paper-ears {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .paper-masthead-word {
+    font-size: clamp(1.15rem, 5.4vw, 1.65rem);
+    text-shadow: 2px 2px 0 var(--color-black);
+  }
+
+  .paper-dateline,
+  .paper-caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
+
+  .paper-lead-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .paper-columns {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .paper-columns p:first-child {
+    border-right: 0;
+    padding-right: 0;
+    border-bottom: 1px solid var(--color-black);
+    padding-bottom: 0.45rem;
+  }
+}

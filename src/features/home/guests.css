@@ -1,0 +1,338 @@
+.guests-section {
+  position: relative;
+  background: var(--color-countdown-bg);
+  color: var(--color-pure-white);
+  padding: clamp(3.25rem, 6.5vh, 4.75rem) 0 clamp(4rem, 9vh, 6rem);
+  overflow: hidden;
+}
+
+.guests-container {
+  position: relative;
+  width: min(100% - clamp(2.5rem, 7vw, 6.5rem), 1440px);
+  margin-inline: auto;
+}
+
+/* Heading matching Events rolling-letter animation */
+.guests-header {
+  text-align: center;
+  margin-bottom: clamp(3rem, 7vh, 4.75rem);
+}
+
+.guests-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.04em;
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: clamp(3.6rem, 8.2vw, 7.2rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(5px 5px 0 var(--color-event-red));
+}
+
+.g-roll-char {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.g-roll-track {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  transition: transform 0.52s cubic-bezier(0.76, 0, 0.24, 1);
+  transition-delay: calc(var(--char-i, 0) * 48ms);
+}
+
+.guests-title:hover .g-roll-track,
+.guests-title:focus-visible .g-roll-track,
+.guests-title.is-rolled .g-roll-track {
+  transform: translateY(-50%);
+}
+
+.g-roll-face {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.g-roll-face--top {
+  color: var(--color-event-cream);
+}
+
+.g-roll-face--bot {
+  color: var(--color-event-accent);
+}
+
+.guests-subtitle {
+  margin: 1rem auto 0;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-event-accent);
+}
+
+/* Three Separate Mystery Guest Cards in One Row */
+.guests-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.2rem, 2.2vw, 2rem);
+  align-items: stretch;
+}
+
+.guest-mystery-card {
+  position: relative;
+  background: var(--color-event-cream);
+  color: var(--color-ink);
+  border: 3px solid var(--color-black);
+  box-shadow: 7px 7px 0 var(--color-event-red);
+  min-height: clamp(380px, 34vw, 475px);
+  padding: clamp(1.6rem, 2.6vw, 2.25rem) clamp(1.2rem, 1.8vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  text-align: center;
+  transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out);
+}
+
+.guest-mystery-card:hover {
+  transform: translate(-3px, -5px);
+  box-shadow: 10px 12px 0 var(--color-event-red);
+}
+
+.guest-mystery-card.is-revealed {
+  background: var(--color-pure-white);
+}
+
+/* Corner Webs matching Events cards (strictly behind content & CTA) */
+.guest-card-art-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.guest-corner-web {
+  position: absolute;
+  width: clamp(74px, 7.2vw, 112px);
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.guest-corner-web--top-right {
+  top: -2px;
+  right: -2px;
+  transform-origin: center center;
+  transform: scale(-1, -1);
+  animation: guest-web-tr 5.4s ease-in-out infinite;
+}
+
+.guest-corner-web--bottom-left {
+  bottom: -2px;
+  left: -2px;
+  transform-origin: center center;
+  animation: guest-web-bl 5.8s ease-in-out infinite;
+}
+
+@keyframes guest-web-tr {
+  0%,
+  100% {
+    transform: scale(-1, -1);
+  }
+  50% {
+    transform: scale(-1.05, -1.05);
+  }
+}
+
+@keyframes guest-web-bl {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.guest-slot-pill {
+  position: relative;
+  z-index: 5;
+  display: inline-block;
+  background: var(--color-black);
+  color: var(--color-event-cream);
+  padding: 0.3rem 0.85rem;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.guest-front-body,
+.guest-clue-body {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+}
+
+.guest-silhouette-svg {
+  width: clamp(108px, 10vw, 148px);
+  height: auto;
+  display: block;
+}
+
+.guest-front-body h3,
+.guest-clue-body h3 {
+  margin: 0;
+  font-family: var(--font-card);
+  font-weight: 400;
+  font-size: clamp(2rem, 2.7vw, 2.9rem);
+  line-height: 0.96;
+  letter-spacing: 0.05em;
+  color: var(--color-ink);
+  text-transform: uppercase;
+}
+
+.guest-clue-body ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 26ch;
+}
+
+.guest-clue-body li {
+  font-family: var(--font-news);
+  font-weight: 600;
+  font-size: 0.96rem;
+  line-height: 1.35;
+  padding: 0.45rem 0.65rem;
+  background: var(--color-event-cream);
+  border: 2px solid var(--color-black);
+}
+
+.guest-reveal-note {
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-event-red);
+}
+
+/* CTA strictly above webs & animations */
+.guest-card-foot {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+}
+
+.guest-card-foot .cta {
+  width: 100%;
+  background: var(--color-event-red);
+  color: var(--color-event-cream);
+  border: 2px solid var(--color-black);
+  box-shadow: 4px 4px 0 var(--color-black);
+  padding: 0.78rem 1rem;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  gap: 0.5rem;
+}
+
+.guest-card-foot .cta:hover {
+  background: var(--color-event-accent);
+  color: var(--color-black);
+}
+
+/* Register Now CTA Below Guest Cards */
+.guests-footer-cta {
+  margin-top: clamp(2.5rem, 5.5vh, 3.75rem);
+  display: flex;
+  justify-content: center;
+}
+
+.guests-footer-cta .cta {
+  min-width: clamp(210px, 20vw, 260px);
+  padding: 0.95rem 2rem;
+  background: var(--color-pure-white);
+  color: var(--color-black);
+  border: 3px solid var(--color-black);
+  box-shadow: 6px 6px 0 var(--color-event-red);
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  gap: 0.65rem;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background 0.2s, color 0.2s;
+}
+
+.guests-footer-cta .cta:hover {
+  background: var(--color-event-accent);
+  color: var(--color-black);
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--color-event-red);
+}
+
+@media (max-width: 960px) {
+  .guests-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guest-mystery-card:last-child {
+    grid-column: 1 / -1;
+    max-width: 440px;
+    width: 100%;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .guests-row {
+    grid-template-columns: 1fr;
+  }
+
+  .guest-mystery-card:last-child {
+    grid-column: auto;
+    max-width: none;
+  }
+
+  .guest-mystery-card {
+    min-height: 320px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest-mystery-card,
+  .g-roll-track {
+    transition: none;
+  }
+
+  .guest-corner-web {
+    animation: none;
+  }
+}

@@ -134,7 +134,11 @@ function roundedMask() {
     g.fillRect(0, 0, 128, 128);
     g.fillStyle = 'rgb(255, 255, 255)';
     g.beginPath();
-    g.roundRect(3, 3, 122, 122, 9);
+    if (typeof g.roundRect === 'function') {
+  g.roundRect(3, 3, 122, 122, 9);
+} else {
+  g.rect(3, 3, 122, 122);
+}
     g.fill();
   }
   return new THREE.CanvasTexture(c);

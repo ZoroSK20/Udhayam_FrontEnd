@@ -69,4 +69,17 @@
   --color-pass-blue:#1d7bf2;
   --color-pass-blue-sky:#8cd4ff;
   --color-pass-blue-deep:#0f4c98;
+  --color-map-sky:#0c111b;
+  --color-map-ground:#141a24;
+  --color-map-lawn:#1d4234;
+  --color-map-turf:#1b6644;
+  --color-map-road:#222834;
+  --color-map-walk:#384152;
+  --color-map-building:#e9e2d4;
+  --color-map-building-dark:#3a4354;
+  --color-map-glass:#2e78d2;
+  --color-map-tree:#245c42;
+  --color-map-grid:#262e3d;
+  --color-map-day-sky:#c2d4e6;
+  --color-map-day-fog:#d2dde8;
 }

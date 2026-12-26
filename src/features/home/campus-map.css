@@ -1,0 +1,681 @@
+.campus-map-section {
+  position: relative;
+  background: var(--color-countdown-bg);
+  color: var(--color-pure-white);
+  padding: clamp(4.5rem, 9vh, 6.75rem) 0 clamp(5.5rem, 11vh, 8rem);
+  border-top: 2px solid var(--color-countdown-rule);
+  overflow: hidden;
+}
+
+.campus-container {
+  position: relative;
+  width: min(100% - clamp(1.5rem, 5.5vw, 5.5rem), 1420px);
+  margin-inline: auto;
+}
+
+/* Heading */
+.campus-header {
+  text-align: center;
+  margin-bottom: clamp(2rem, 4.5vh, 3rem);
+}
+
+.campus-eyebrow {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: clamp(0.72rem, 0.92vw, 0.88rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-pass-blue-sky);
+}
+
+.campus-title {
+  margin: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08em 0.34em;
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: clamp(2.15rem, 6vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(5px 5px 0 var(--color-event-red));
+}
+
+.m-roll-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.035em;
+  white-space: nowrap;
+}
+
+.m-roll-char {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.m-roll-track {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  transition: transform 0.52s cubic-bezier(0.76, 0, 0.24, 1);
+  transition-delay: calc(var(--char-i, 0) * 34ms);
+}
+
+.campus-title:hover .m-roll-track,
+.campus-title:focus-visible .m-roll-track,
+.campus-title.is-rolled .m-roll-track {
+  transform: translateY(-50%);
+}
+
+.m-roll-face {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.m-roll-face--top {
+  color: var(--color-event-cream);
+}
+
+.m-roll-face--bot {
+  color: var(--color-pass-blue);
+}
+
+.campus-lead {
+  margin: 1rem auto 0;
+  max-width: 48ch;
+  font-family: var(--font-body);
+  font-size: clamp(0.92rem, 1.15vw, 1.04rem);
+  line-height: 1.5;
+  color: var(--color-portal-muted);
+}
+
+/* View Switcher (360 Virtual Tour vs Interactive 3D Map) + Filter Bar */
+.campus-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-inline: auto;
+  padding: 0.35rem;
+  background: var(--color-map-ground);
+  border: 2.5px solid var(--color-pass-blue);
+  box-shadow: 4px 4px 0 var(--color-event-red);
+}
+
+.campus-mode-btn {
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--color-portal-muted);
+  padding: 0.55rem 1.15rem;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.campus-mode-btn:hover {
+  color: var(--color-pure-white);
+}
+
+.campus-mode-btn.is-active {
+  background: var(--color-pass-blue);
+  color: var(--color-pure-white);
+  border-color: var(--color-pure-white);
+}
+
+.campus-controls-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 1.35rem;
+}
+
+.campus-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.campus-filter-btn {
+  border: 2px solid var(--color-countdown-rule);
+  background: var(--color-map-sky);
+  color: var(--color-portal-muted);
+  padding: 0.42rem 0.9rem;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.campus-filter-btn:hover {
+  border-color: var(--color-pure-white);
+  color: var(--color-pure-white);
+}
+
+.campus-filter-btn.is-active {
+  background: var(--color-pass-blue);
+  color: var(--color-pure-white);
+  border-color: var(--color-pass-blue);
+}
+
+.campus-pills-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  overflow-x: auto;
+  padding: 0.25rem 0.15rem 0.45rem;
+  scrollbar-width: none;
+}
+
+.campus-pills-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.campus-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.85rem;
+  background: var(--color-pure-white);
+  color: var(--color-black);
+  border: 2px solid var(--color-black);
+  box-shadow: 3px 3px 0 var(--color-event-red);
+  font-family: var(--font-portal);
+  font-weight: 700;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  transition:
+    transform 0.18s var(--ease-out),
+    background 0.18s,
+    color 0.18s,
+    box-shadow 0.18s;
+}
+
+.campus-pill:hover {
+  transform: translate(-1px, -2px);
+  background: var(--color-event-accent);
+}
+
+.campus-pill.is-selected {
+  background: var(--color-pass-blue);
+  color: var(--color-pure-white);
+  box-shadow: 3px 3px 0 var(--color-event-accent);
+}
+
+.campus-pill-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.12rem 0.36rem;
+  background: var(--color-black);
+  color: var(--color-pure-white);
+  font-family: var(--font-cta);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+/* Interactive 3D Map Frame & Inspector Layout */
+.campus-stage-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(310px, 28vw, 390px);
+  border: 3px solid var(--color-pass-blue);
+  box-shadow: 9px 9px 0 var(--color-event-red);
+  background: var(--color-map-sky);
+}
+
+.campus-canvas-wrap {
+  position: relative;
+  height: clamp(460px, 64vh, 640px);
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-map-sky);
+}
+
+.campus-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.campus-canvas:active {
+  cursor: grabbing;
+}
+
+.campus-tour-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--color-map-sky);
+}
+
+.campus-tour-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-pass-blue-sky);
+  z-index: 1;
+}
+
+.campus-tour-iframe {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Projected 3D Building Markers */
+.campus-pins-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.campus-pin {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem 0.25rem 0.3rem;
+  background: var(--color-black);
+  color: var(--color-pure-white);
+  border: 2px solid var(--color-pure-white);
+  box-shadow: 3px 3px 0 var(--color-black);
+  font-family: var(--font-portal);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform-origin: center bottom;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+
+.campus-pin:hover,
+.campus-pin.is-active {
+  background: var(--color-event-red);
+  border-color: var(--color-event-accent);
+  color: var(--color-pure-white);
+  z-index: 6;
+}
+
+.campus-pin-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.08rem 0.32rem;
+  background: var(--color-pass-blue);
+  color: var(--color-pure-white);
+  font-family: var(--font-cta);
+  font-size: 0.64rem;
+}
+
+.campus-pin.is-active .campus-pin-num {
+  background: var(--color-event-accent);
+  color: var(--color-black);
+}
+
+/* Top Viewport HUD Overlay */
+.campus-hud-top {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  right: 0.85rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.campus-hud-hint {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.75rem;
+  background: var(--color-portal-scrim);
+  border: 1.5px solid var(--color-countdown-rule);
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-event-cream);
+}
+
+.campus-hud-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-event-accent);
+  display: inline-block;
+  flex: none;
+}
+
+.campus-hud-dot.is-live {
+  background: var(--color-event-red);
+}
+
+.campus-model-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: var(--color-portal-scrim);
+  padding: 1.5rem;
+}
+
+.campus-loader-label {
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-event-cream);
+}
+
+.campus-loader-bar {
+  width: min(260px, 72%);
+  height: 8px;
+  border: 2px solid var(--color-pure-white);
+  background: var(--color-black);
+  overflow: hidden;
+}
+
+.campus-loader-fill {
+  height: 100%;
+  background: var(--color-event-accent);
+  transition: width 0.15s linear;
+}
+
+.campus-hud-actions {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.campus-hud-actions .cta {
+  padding: 0.42rem 0.82rem;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--color-black);
+}
+
+.campus-hud-actions .cta--primary {
+  background: var(--color-pass-blue);
+  color: var(--color-pure-white);
+}
+
+.campus-hud-actions .cta--secondary {
+  background: var(--color-pure-white);
+  color: var(--color-black);
+}
+
+/* Right Landmark Inspector Card */
+.campus-inspector {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.15rem;
+  padding: clamp(1.25rem, 2.2vw, 1.75rem);
+  background: var(--color-pure-white);
+  color: var(--color-ink);
+  border-left: 3px solid var(--color-black);
+}
+
+.campus-inspector-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.campus-zone-tag {
+  display: inline-block;
+  padding: 0.24rem 0.65rem;
+  background: var(--color-black);
+  color: var(--color-event-accent);
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.campus-code-tag {
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--color-pass-blue);
+}
+
+.campus-landmark-title {
+  margin: 0.65rem 0 0;
+  font-family: var(--font-portal);
+  font-weight: 800;
+  font-size: clamp(1.38rem, 1.85vw, 1.72rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--color-black);
+}
+
+.campus-fest-role {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-event-red);
+}
+
+.campus-landmark-desc {
+  margin: 0.85rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.54;
+  color: var(--color-ink);
+}
+
+.campus-highlights {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.campus-highlights li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-portal);
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--color-black);
+}
+
+.campus-hi-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-pass-blue);
+  flex: none;
+}
+
+.campus-inspector-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-top: 1rem;
+  border-top: 2px dashed var(--color-black);
+}
+
+.campus-address {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  opacity: 0.72;
+}
+
+.campus-inspector-foot .cta {
+  width: 100%;
+  padding: 0.78rem 1rem;
+  font-family: var(--font-cta);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  gap: 0.45rem;
+  box-shadow: 4px 4px 0 var(--color-black);
+}
+
+.campus-inspector-foot .cta--primary {
+  background: var(--color-event-red);
+  color: var(--color-pure-white);
+}
+
+.campus-inspector-foot .cta--primary:hover {
+  background: var(--color-black);
+  color: var(--color-event-accent);
+}
+
+.campus-inspector-foot .cta--secondary {
+  background: var(--color-event-cream);
+  color: var(--color-black);
+}
+
+.campus-inspector-foot .cta--secondary:hover {
+  background: var(--color-pass-blue);
+  color: var(--color-pure-white);
+}
+
+/* Fallback if WebGL unavailable */
+.campus-webgl-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 2rem;
+  text-align: center;
+  color: var(--color-event-cream);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1040px) {
+  .campus-stage-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .campus-canvas-wrap {
+    height: clamp(380px, 52vh, 520px);
+  }
+
+  .campus-inspector {
+    border-left: 0;
+    border-top: 3px solid var(--color-black);
+  }
+}
+
+@media (max-width: 640px) {
+  .campus-eyebrow {
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    line-height: 1.5;
+  }
+
+  .campus-hud-hint {
+    display: none;
+  }
+
+  .campus-hud-top {
+    justify-content: flex-end;
+  }
+
+  .campus-hud-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35rem;
+  }
+
+  .campus-hud-actions .cta {
+    padding: 0.36rem 0.62rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+  }
+
+  .campus-canvas-wrap {
+    height: 360px;
+  }
+
+  .campus-pin {
+    font-size: 0.65rem;
+    padding: 0.22rem;
+  }
+
+  .campus-pin:not(.is-active) span:last-child {
+    display: none;
+  }
+
+  .campus-pin.is-active {
+    padding: 0.22rem 0.45rem 0.22rem 0.26rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-roll-track,
+  .campus-pill,
+  .campus-filter-btn {
+    transition: none;
+  }
+}

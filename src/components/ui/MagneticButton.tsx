@@ -6,6 +6,8 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 type Props = {
   children: ReactNode;
   href?: string;
+  target?: string;
+  rel?: string;
   onClick?: () => void;
   variant?: 'primary' | 'secondary';
   strength?: number;
@@ -14,6 +16,8 @@ type Props = {
 export function MagneticButton({
   children,
   href,
+  target,
+  rel,
   onClick,
   variant = 'primary',
   strength = 0.35,
@@ -55,6 +59,8 @@ export function MagneticButton({
       <a
         ref={ref}
         href={href}
+        target={target}
+        rel={rel}
         className={className}
         onClick={onClick}
         onMouseMove={handleMove}

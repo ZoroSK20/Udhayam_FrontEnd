@@ -10,6 +10,8 @@ import { NewspaperSection } from './NewspaperSection';
 import { GuestsSection } from './GuestsSection';
 import { RecapSection } from './RecapSection';
 import { PassesSection } from './PassesSection';
+import { FaqSection } from './FaqSection';
+import { CampusMapSection } from './CampusMapSection';
 import './home.css';
 
 export function HomePage() {
@@ -86,6 +88,8 @@ export function HomePage() {
       <GuestsSection paused={paused} />
       <RecapSection paused={paused} />
       <PassesSection paused={paused} />
+      <FaqSection paused={paused} />
+      <CampusMapSection paused={paused} />
     </div>
   );
 }

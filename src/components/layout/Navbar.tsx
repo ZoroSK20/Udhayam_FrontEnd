@@ -11,7 +11,7 @@ const links = [
   ['Departments', '/events'],
   ['Passes', '/#passes'],
   ['Devs', '/#countdown'],
-  ['Contact', '/#countdown'],
+  ['Contact', '/#campus-map'],
 ] as const;
 
 export function Navbar() {

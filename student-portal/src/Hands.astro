@@ -1,0 +1,41 @@
+<svg class="mast" viewBox="0 0 1400 208" role="img" aria-label="2K27">
+ <defs>
+  <clipPath id="redHand">
+   <path d="M0 16L94 16Q134 11 150 6Q165 5 192 15L327 47Q348 52 373 55Q430 82 442 96Q448 106 432 107L359 82L352 82Q375 95 379 114L386 145L382 177Q380 192 365 183L363 150L355 124L351 145Q347 163 337 173Q331 195 318 186Q312 181 323 156L330 121L320 107L307 118L296 143Q309 166 289 176Q277 181 252 149Q244 132 221 126Q183 114 161 94Q123 92 68 112L0 140Z M267 105Q286 127 296 140L303 119L279 102Z"/>
+  </clipPath>
+  <clipPath id="whiteHand">
+   <path d="M4 76Q5 71 25 67Q52 52 73 56L97 59L83 45Q35 34 31 17Q30 9 41 15Q62 27 90 30L119 50Q134 54 152 69Q193 92 230 94Q302 116 358 106L432 98V193L378 187L212 140L194 143Q204 128 184 124Q165 124 120 146Q82 166 93 139Q97 128 156 116L130 87L96 66L93 79L63 75L17 81Q5 81 4 76Z M93 80L97 91L73 99Q54 130 40 125Q32 124 45 106L62 81Z M97 94L103 103L86 110Q82 139 73 132L71 116L77 100Z"/>
+  </clipPath>
+  <linearGradient id="wrist"><stop stop-color="white" stop-opacity="0"/><stop offset=".28" stop-color="white"/></linearGradient>
+  <mask id="fadeL"><rect width="446" height="200" fill="url(#wrist)"/></mask>
+  <mask id="fadeR"><rect width="432" height="198" transform="translate(432) scale(-1 1)" fill="url(#wrist)"/></mask>
+  <linearGradient id="yearMetal" x2="0" y2="1">
+   <stop stop-color="#fffce6"/><stop offset=".43" stop-color="#ffdc67"/>
+   <stop offset=".49" stop-color="#fffaaf"/><stop offset=".51" stop-color="#ffac21"/>
+   <stop offset="1" stop-color="#ffe97d"/>
+  </linearGradient>
+  <linearGradient id="yearFlare">
+   <stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+  </linearGradient>
+  <path id="yearTwo" d="M0 16 15 0H74L87 13V55L29 79V84H87V108H0V64L59 40V24H28V36H0Z"/>
+  <g id="yearGlyphs">
+   <use href="#yearTwo"/>
+   <path d="M96 0H125V41L156 0H190L149 51 188 108H152L125 65V108H96Z"/>
+   <use href="#yearTwo" x="193"/>
+   <path d="M288 0H378V23L333 108H300L346 25H288Z"/>
+  </g>
+  <mask id="yearMask"><use href="#yearGlyphs" fill="white"/></mask>
+ </defs>
+ <g transform="translate(30 4)"><image class="reach" href="/passes/left.png" width="446" height="200" clip-path="url(#redHand)" mask="url(#fadeL)"/></g>
+ <g transform="translate(926 0)"><image class="reach right" href="/passes/right.png" width="432" height="198" clip-path="url(#whiteHand)" mask="url(#fadeR)"/></g>
+ <g transform="translate(700 97) rotate(-5) skewX(-12) translate(-189 -54)">
+  <g class="year">
+   <use href="#yearGlyphs" y="11" fill="#9d0415" stroke="#ec142d" stroke-width="5"/>
+   <use href="#yearGlyphs" fill="url(#yearMetal)" stroke="#16060a" stroke-width="8" paint-order="stroke"/>
+   <g mask="url(#yearMask)"><path class="sweep" fill="url(#yearFlare)" d="M-160 -5H-60L-105 115H-205Z"/></g>
+   <path class="slash" fill="#ff2030" d="M-12 136L370 122 295 135 64 143Z"/>
+   <path class="slash" fill="#ffe558" d="M222 145L380 132 323 143Z"/>
+  </g>
+  <path class="spark" fill="#fffce2" transform="translate(370 4)" d="M0-24 4-4 26 0 4 4 0 24-4 4-26 0-4-4Z"/>
+ </g>
+</svg>

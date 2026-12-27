@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" preserveAspectRatio="xMaxYMid slice">
+ <style>
+ @media(prefers-reduced-motion:no-preference){
+ .sun{animation:dawn 1.15s cubic-bezier(.18,.78,.25,1) both}
+ .far{animation:slide 1.1s ease-out both}
+ .city{animation:lift .78s cubic-bezier(.18,.78,.25,1) both}
+ .wind{animation:float 11s ease-in-out infinite alternate}
+ .blink{animation:blink 3.8s ease-in-out infinite alternate}
+ .shine{animation:shine 8s linear infinite}
+ .halo{animation:draw 1.6s ease-out both}
+ }
+ @keyframes dawn{from{transform:translateY(170px);opacity:.4}}
+ @keyframes slide{from{transform:translate(28px,26px)}}
+ @keyframes lift{from{transform:translateY(98px)}}
+ @keyframes float{from{transform:translateX(-27px)}to{transform:translateX(26px)}}
+ @keyframes blink{from{opacity:.22}to{opacity:1}}
+ @keyframes shine{from{transform:translate(-600px,115px)}to{transform:translate(400px,-76px)}}
+ @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ </style>
+ <defs>
+  <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".35" stop-color="white"/></linearGradient>
+  <mask id="edge"><rect width="880" height="320" fill="url(#fade)"/></mask>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#590213"/><stop offset=".53" stop-color="#e41a25"/><stop offset="1" stop-color="#ff8036"/></linearGradient>
+  <linearGradient id="disc" x2="0" y2="1"><stop stop-color="#fff4c3"/><stop offset="1" stop-color="#ffb425"/></linearGradient>
+  <pattern id="ink" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><circle cx="2" cy="2" r="1.2" fill="#310408"/></pattern>
+  <pattern id="windows" width="17" height="24" patternUnits="userSpaceOnUse"><path fill="#ff8844" d="M1 1h4v8H1zm8 0h4v8H9zm0 13h4v6H9z"/></pattern>
+  <g id="tank" fill="#0a0609"><path d="M0 0l19-8 19 8v31H0z"/><path d="M4 31v16m30-16v16M4 31l30 16M34 31L4 47" stroke="#0a0609" stroke-width="3"/></g>
+ </defs>
+ <g mask="url(#edge)">
+ <path fill="url(#sky)" d="M0 0H880V320H0Z"/>
+ <path opacity=".25" fill="url(#ink)" d="M0 0H880V320H0Z"/>
+ <path fill="#ffad43" opacity=".14" d="M638 185L76 0H0ZM638 185L320 0H260ZM638 185L490 0H469ZM638 185L785 0H816ZM638 185L880 53V14ZM638 185L880 133V122Z"/>
+ <g class="sun">
+  <circle class="halo" cx="637" cy="173" r="139" stroke="#ffc865" fill="none" pathLength="1" stroke-dasharray="1"/>
+  <circle cx="637" cy="173" r="129" fill="url(#disc)"/>
+  <circle cx="637" cy="173" r="129" fill="url(#ink)" opacity=".12"/>
+ </g>
+ <g class="wind" fill="#ff6741"><path d="M386 102h214l-58-4 13-7h-78zm295 38h219v-20l-113 5-18 10zM465 160h190l-47-4-23-6z"/></g>
+ <path class="shine" d="M651 70l102-20-17 5z" fill="#fff9cf"/>
+ <path class="far" fill="#9e1820" d="M0 245H288v-63h32v23h25v-54h31v35h43v-12h52v18h26v-21h26v36h38v-14h29v28h26v-31h11v-35h21v38h15v-20h14v-22h22v56h38v-48h14v-28h40v46h89v146H0Z"/>
+ <g class="city">
+  <path fill="#460f19" d="M0 231h441v-55h38v44h52v-11h29v43h48v-23h53v-24h56v-31h22v-14h64v-36h77v206H0Z"/>
+  <g stroke="#10080b" stroke-width="3"><path d="M516 238V137m-14 16h28m-24 10h20m263 26V69m-13 21h26m-33 16h39m-20 6-19 70m21-70 20 70"/></g>
+  <circle cx="789" cy="68" r="3" fill="#fff4b8" class="blink"/>
+  <use href="#tank" x="704" y="177"/>
+  <path fill="#0a0609" d="M0 258h360v-48h52v-20h34v50h51v-14h49v40h52v-10h44v23h28v-56h87v-43h66v-22h38v-13h19v175H0Z"/>
+  <path class="blink" fill="url(#windows)" d="M508 239h25v41h-25zm174 0h58v52h-58zm85-46h45v47h-45zm67-19h24v36h-24z"/>
+  <path d="M390 114Q460 220 516 180Q618 293 790 118Q855 155 902 48" fill="none" stroke="#240811" stroke-width="2"/>
+ </g>
+</g></svg>

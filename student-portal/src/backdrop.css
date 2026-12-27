@@ -1,0 +1,15 @@
+.ambient{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.45}
+.entry .ambient{opacity:.8}
+.ambient .glint{stroke:#ffe7cd;stroke-width:2;stroke-dasharray:4 96}
+.ambient .ember{opacity:.6}
+@media(prefers-reduced-motion:no-preference){
+.ambient .ring{stroke-dasharray:1;animation:weave 1.4s ease-out backwards}
+.ambient .sway{animation:breathe 10s ease-in-out infinite alternate}
+.ambient .reverse{animation-duration:13s;animation-direction:alternate-reverse}
+.ambient .glint{animation:travel 9s linear infinite}
+.ambient .ember{animation:rise 10s linear infinite}
+}
+@keyframes weave{from{stroke-dashoffset:1}}
+@keyframes breathe{from{transform:scale(.95) skewX(-2deg)}to{transform:scale(1.08) skewX(3deg)}}
+@keyframes travel{to{stroke-dashoffset:-100}}
+@keyframes rise{0%,100%{opacity:0}40%{opacity:.9}to{transform:translate(52px,-158px)}}

@@ -1,0 +1,71 @@
+.onboarding main{padding:12px 4% 28px}
+.journey{display:grid;grid-template-columns:236px minmax(0,1fr);width:min(100%,720px);align-items:center;gap:24px}
+.journey.wide{width:min(100%,1060px)}
+.journey.editing{grid-template-columns:100%;max-width:800px}
+.journey h1:focus{outline:none}
+.journey aside,.profilePanel{background:linear-gradient(135deg,#240607fa,#100809fa);box-shadow:0 16px 40px #10000377,0 4px #100609}
+.journey aside{border:1px solid #8c4142;padding:30px 20px;border-radius:10px}
+.journey ol{display:flex;flex-direction:column;list-style:none;padding:0;margin:0;gap:56px}
+.journey li{position:relative;color:#c9b9b6}
+.journey li>div,.journey li button{display:flex;align-items:center;gap:13px;text-align:left;font:400 19px/1.25 Anton,sans-serif;text-transform:uppercase}
+.journey li button:hover{color:var(--gold)}
+.journey li small{display:block;font:700 10px 'Space Grotesk Variable';margin-bottom:4px}
+.stepIcon{display:grid;place-items:center;border-radius:50%;width:46px;height:46px;border:2px solid #806a68;background:#1a1012}
+.stepIcon svg{width:25px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
+.journey li.present{color:var(--paper)}
+.present .stepIcon{background:var(--red);border-color:#ff7676;box-shadow:0 0 0 5px #f2253233}
+.present small,.journey li.finished{color:var(--gold)}
+.finished .stepIcon{border-color:currentColor}
+.journey li:not(:last-child):after{content:'';position:absolute;top:calc(100% + 6px);left:22px;width:2px;height:44px;background:repeating-linear-gradient(#926966 0 5px,transparent 5px 9px)}
+.journey li.finished:after{background:var(--gold);transform-origin:top}
+.profilePanel{border:2px solid #e51a2b;border-radius:8px;padding:24px clamp(20px,3vw,46px) 18px}
+.profilePanel h1{text-align:center;font-size:clamp(32px,3.5vw,50px);margin:0 0 16px}
+.identity{display:flex;align-items:center;gap:14px;border:1.5px solid #e8dcce;border-radius:12px;padding:12px 18px;background:#100b0bd9}
+.identity>svg{width:55px;height:32px;padding-right:17px;border-right:1px solid #ad9692}
+.portrait{border-radius:50%;display:grid;place-items:center;width:48px;height:48px;background:linear-gradient(140deg,#e51a30,#6e0010);border:1px solid #ed7777;font:22px Anton}
+.identity strong{display:block;font-size:19px}
+.identity div span{font-size:14px;color:#e9dcda}
+.hint{font-size:13px;line-height:1.35;color:#ffdb98;margin:8px 0 16px}
+.studentFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 26px}
+.studentFields .full{grid-column:1/-1}
+.studentFields label{font:400 16px/1.3 Anton,sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.studentFields input,.studentFields select{display:block;margin:5px 0 0;font:500 16px 'Space Grotesk Variable',sans-serif;min-height:44px;border-radius:6px;background:#fff2d7;padding:10px 14px}
+.studentFields input::placeholder{color:#63574c}
+.studentFields input:user-invalid,.studentFields select:user-invalid{outline:2px solid #ff675c}
+.consent,.consent label{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.consent label input{width:21px;height:21px;min-height:0;margin:0 6px 0 0;accent-color:var(--red)}
+.studentFields .consent label,.consent button{font:600 15px 'Space Grotesk Variable';letter-spacing:0;text-transform:none}
+.consent button{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.studentFields .submitProfile{font:400 22px Anton;letter-spacing:.6px;text-transform:uppercase;border-radius:6px}
+.goBack{font-size:14px;justify-self:center}
+@media(prefers-reduced-motion:no-preference){
+.profilePanel{animation:reveal .4s ease-out}
+.finished:after{animation:connect .4s ease-out both}
+.stepIcon path{stroke-dasharray:1;animation:checkIn .55s ease-out backwards}
+@keyframes connect{from{transform:scaleY(0)}}
+@keyframes checkIn{from{stroke-dashoffset:1}}
+}
+@media(max-width:920px){
+.journey,.journey.wide{grid-template-columns:100%;max-width:700px;gap:18px}
+.journey:not(.wide){max-width:458px}
+.journey aside{padding:15px 4px}
+.journey ol{flex-direction:row;gap:0}
+.journey li{width:33.333%}
+.journey li>div,.journey li button{flex-direction:column;gap:8px;width:100%;text-align:center;font-size:clamp(13px,3vw,17px)}
+.journey li small{display:none}
+.stepIcon{width:38px;height:38px}
+.journey li:not(:last-child):after{width:calc(100% - 52px);height:2px;top:18px;left:calc(50% + 26px);background:repeating-linear-gradient(90deg,#926966 0 5px,transparent 5px 9px)}
+.journey li.finished:after{background:var(--gold);animation-name:connectAcross;transform-origin:left}
+@keyframes connectAcross{from{transform:scaleX(0)}}
+}
+@media(max-width:600px){
+.studentFields{grid-template-columns:minmax(0,1fr)}
+.profilePanel{padding:20px 15px}
+.identity{padding:10px;gap:9px;flex-wrap:wrap}
+.identity>svg{width:23px;border:none;padding:0}
+.identity strong{font-size:16px}
+.identity div span{font-size:12px}
+.portrait{display:none}
+.profilePanel h1{font-size:clamp(25px,7.4vw,36px)}
+.studentFields .consent label,.consent button{font-size:13px}
+}

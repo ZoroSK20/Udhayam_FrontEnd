@@ -3,12 +3,11 @@ import {mountSchedule} from './schedule.js'
 import {explore,mountListing,info,categories,price} from './explore.js'
 import {api as liveApi,endpoint,checkoutUrl} from './api.js'
 import {escape,idOf,required,catalog,confirmed,summary} from './data.js'
-import {icon,artwork} from './artwork.js'
+import {icon,artwork,passName} from './artwork.js'
 import QRCode from 'qrcode'
 
 const main=document.querySelector('main'), dialog=document.querySelector('dialog')
 const pages=['Dashboard','Explore events','My pass','My teams','Registrations','Schedule','Notifications','Certificates','Profile','Log out']
-const tiers=['black','red','white']
 const button=(a,t,c='btn')=>`<button class="${c}" data-action="${a}">${t}</button>`
 const card=(label,title,body)=>`<div class="tile"><small>${escape(label)}</small><h3>${escape(title)}</h3>${body}</div>`
 const browse=()=>button('p1','Explore events →','btn red')
@@ -61,7 +60,7 @@ function validateStudent(s){
  if(typeof s.profileComplete!=='boolean')throw Error('Missing profile status')
  if(s.profileComplete)required(s.name)
  if(s.pass){
-  if(!tiers.includes(s.pass.tier))throw Error('Unknown pass')
+  if(!passName(s.pass.tier))throw Error('Unknown pass')
   required(s.pass.qrPayload)
  }
  return s
@@ -106,7 +105,7 @@ function frame(content){
 }
 function passList(items){
  return items.map(p=>{
-  if(!tiers.includes(p.tier)||!Number.isSafeInteger(p.pricePaise)||p.pricePaise<0)throw Error('Invalid pass')
+  if(!passName(p.tier)||!Number.isSafeInteger(p.pricePaise)||p.pricePaise<0)throw Error('Invalid pass')
   return {...p,id:idOf(p.id),name:required(p.name)}
  })
 }
@@ -206,20 +205,28 @@ function drawCode(container){
 function activeTicket(expanded=false){
  const pass=student.pass
  if(!pass)return expanded?'':card('My pass','No active pass',button('p2','Choose a pass →','btn red'))
- const tier=tiers.indexOf(pass.tier)
- return `<div class="wallet tier${tier}">
- ${button('zoom',artwork(tier,true),'enlarge')}
- <div class="passcopy"><small>MY PASS</small><h3>${escape(pass.name||pass.tier+' pass')}</h3><div>${escape(student.id)}</div>
+ const tier=pass.tier
+ return `<div class="wallet tier-${tier}">
+ ${button('zoom',artwork(tier,true)+'<span class="zoomHint">Enlarge QR</span>','enlarge')}
+ <div class="passcopy"><small>MY PASS</small><h3>${passName(tier)}</h3><div>${escape(student.id)}</div>
  ${button(expanded?'zoom':'p2',expanded?'Enlarge QR':'Open pass →','btn red')}</div></div>`
 }
 function passGallery(){
+ const preview=demoEnabled&&api!==liveApi
  const options=passes.map((p,i)=>{
   const active=p.tier===student.pass?.tier
-  return `<div class="tile">${artwork(tiers.indexOf(p.tier),false,price(p.pricePaise))}
-  <h3>${escape(p.name)} · ${price(p.pricePaise)}</h3><p>${escape(p.description)}</p>
-  ${active?'<strong>Active pass</strong>':p.available===true?button('buy'+i,'Select pass →','btn red'):'<strong>Unavailable</strong>'}</div>`
+  const name=passName(p.tier)
+  let action
+  if(active)action='<strong>'+(preview?'Currently previewing':'Active pass')+'</strong>'
+  else if(preview)action=button('preview'+i,'Preview '+name,'btn')
+  else if(p.available===true)action=button('buy'+i,'Select pass →','btn red')
+  else action='<strong>Unavailable</strong>'
+  return `<div class="tile">${artwork(p.tier)}
+  <h3>${name}${preview?'':' · '+price(p.pricePaise)}</h3>
+  ${p.description?'<p>'+escape(p.description)+'</p>':''}${action}</div>`
  }).join('')
- return activeTicket(true)+'<h3>Pass options</h3><div class="grid">'+(options||'<p>No passes currently on sale.</p>')+'</div>'
+ const heading=preview?'Preview passes':'Pass options'
+ return activeTicket(true)+'<h3>'+heading+'</h3><div class="grid">'+(options||'<p>No passes currently on sale.</p>')+'</div>'
 }
 
 function detail(e){
@@ -286,7 +293,7 @@ function refresh(){
  const day=main.querySelector('[data-day][aria-pressed="true"]')?.dataset.day
  return show(page,day,category)
 }
-document.addEventListener('click',ev=>{
+document.addEventListener('click',async ev=>{
  const action=ev.target.closest('[data-action]')?.dataset.action
  if(!action||saving)return
  dialog.close()
@@ -308,10 +315,17 @@ document.addEventListener('click',ev=>{
  case 'event':return detail(events[i])
  case 'registered':return detail(rows[i])
  case 'schedule':return show(5,rows[i].day)
- case 'zoom':modal('My pass','<p>'+escape(student.id)+'</p><canvas aria-label="Pass QR code"></canvas>');drawCode(dialog);return
+ case 'preview':
+  if(demoEnabled&&api!==liveApi&&passes[i]){
+   await api('/preview',{tier:passes[i].tier})
+   await show(2)
+   main.querySelector('.enlarge')?.focus({preventScroll:true})
+  }
+  return
+ case 'zoom':modal(passName(student.pass.tier),'<p>'+escape(student.id)+'</p><canvas aria-label="Pass QR code"></canvas>');drawCode(dialog);return
  case 'buy':{
   const p=passes[i]
-  return modal(p.name,artwork(tiers.indexOf(p.tier),false,price(p.pricePaise))+'<p>'+escape(p.description)+'</p>'+button('pay'+i,p.pricePaise?'Pay '+price(p.pricePaise):'Continue to checkout','btn red'))
+  return modal(passName(p.tier),artwork(p.tier)+'<p>'+escape(p.description)+'</p>'+button('pay'+i,p.pricePaise?'Pay '+price(p.pricePaise):'Continue to checkout','btn red'))
  }
  case 'pay':return submit(()=>checkout({passId:passes[i].id}))
  case 'create':case 'join':return teamForm(events[i],a==='create')

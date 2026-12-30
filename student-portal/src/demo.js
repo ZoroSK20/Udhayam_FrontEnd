@@ -1,9 +1,11 @@
 // Loaded only on an explicit demo click in the development build.
 export function createDemo(){
+ const passes=['white','red','black'].map(tier=>({id:tier,tier,name:tier,pricePaise:0}))
+ const preview=tier=>({tier,qrPayload:'UDHAYAM DEMO ONLY - NOT VALID FOR ENTRY - '+tier})
  const student={
   id:'DEMO-27',name:'Demo Student',profileComplete:true,college:'KIT, Coimbatore',
   department:'Computer Science',year:'Second year',registerNumber:'DEMO27',mobile:'0000000000',
-  pass:{tier:'red',name:'Red pass · Demo',qrPayload:'UDHAYAM DEMO ONLY - NOT VALID FOR ENTRY'},
+  pass:preview('red'),
   teams:[],notifications:[{title:'Welcome to the demo',message:'Try registering for an event. Exit the demo to reset your changes.'}]
  }
  const events=[
@@ -23,7 +25,10 @@ export function createDemo(){
     return student
    case '/events':return events
    case '/me/registrations':return registrations
-   case '/passes':return [{id:'red',tier:'red',name:'Red pass',description:'Preview only · Not valid for entry',pricePaise:0}]
+   case '/passes':return passes
+   case '/preview':
+    student.pass=preview(body.tier)
+    return
    case '/teams':
     if(body.code&&body.code.toUpperCase()!=='DEMO27')throw Object.assign(Error('Team code'),{status:422})
     student.teams.push({id:'demo-team',eventId:body.eventId,name:body.name||'Campus Crew',code:'DEMO27'})

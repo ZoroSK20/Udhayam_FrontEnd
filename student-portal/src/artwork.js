@@ -12,10 +12,17 @@ export function icon(i){
  'M11 3H4v18h7M9 12h13l-5-5m5 5-5 5']
  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="${paths[i]}"/></svg>`
 }
-export function artwork(tier,active,label=""){
- const first=[3,1,5][tier]
- return `<span class="admission tier${tier}">
- <svg class="trace" aria-hidden="true" viewBox="0 0 100 43.23" preserveAspectRatio="none"><path pathLength="100" d="M5 2.16H66V41.07H5Z M75.5 2.16H96.5V41.07H75.5Z"/></svg><span class="print"><span class="spider"><img alt="" src="/passes/image${first}.png"></span>
- <img class="lettering" src="/passes/image${first+1}.png" alt="Udhayam"></span>
- <span class="perforation"></span><span class="codeStub">${active?'<canvas aria-label="Pass QR code"></canvas>':label}</span></span>`
+// The API identifies tiers by colour. The artwork and printed names follow the studio PDF.
+const designs=new Map([
+ ['white',{name:'General Pass',file:'general'}],
+ ['red',{name:'Premium Pass',file:'premium'}],
+ ['black',{name:'VIP Pass',file:'vip'}]
+])
+export const passName=tier=>designs.get(tier)?.name
+export function artwork(tier,active=false){
+ const {file,name}=designs.get(tier)
+ return `<span class="admission">
+ <img width="1749" height="756" src="/passes/${file}.png" alt="Udhayam 2027 · ${name}">
+ ${active?'<canvas class="ticketQR" aria-label="Pass QR code"></canvas>':''}
+ </span>`
 }

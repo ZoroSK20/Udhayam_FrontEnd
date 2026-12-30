@@ -2,7 +2,7 @@
 
 This is a proposed HTTP contract. Astro builds the app shell. The browser loads live data on navigation, refresh and return to the tab when a search or dialog is not in progress.
 
-Only on the development server at `localhost`, `127.0.0.1` or `[::1]`, **Try demo** opens a separate in-memory preview without sign-in. Exit the demo or reload the page to discard changes. This mode cannot make payments or write to the backend. The production build excludes the preview and its data.
+Local development and production both use the configured backend for accounts, events, registrations and passes. The development server on localhost also offers a guest view with in-memory event registration through **Try demo**. Demo times are illustrative. Registrations clear on reload or exit and never reach the backend.
 
 ## Connect the frontend
 
@@ -63,3 +63,5 @@ Example event object for GET /events
 - Check the registration terms and privacy text against your institution's policies before going live.
 
 Run `node --test` for data checks and `npm run build` for the deployment build.
+
+Reject overlapping bookings with HTTP 409 when registering or starting checkout, and recheck atomically before confirmation. Return endsAt for accurate overlap checks. A booking may begin at the exact end of another.

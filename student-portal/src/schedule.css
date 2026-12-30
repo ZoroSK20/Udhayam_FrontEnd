@@ -55,3 +55,30 @@
 .place{font-variant-numeric:tabular-nums}
 .empty{max-width:510px;margin-top:24px}
 .dayContent .dateLine{margin:20px 0 16px;border:none;padding:0}
+.blankTools{margin:12px 0 18px;flex-wrap:wrap}
+.blankTools .link{margin-left:auto;padding:10px 0}
+.blankTools .daySwitch{margin:0}
+.blankHours,.blankSlots{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px}
+.blankHours{text-align:center;font-weight:700;padding:14px 0;font-variant-numeric:tabular-nums}
+.blankSlots{flex:1;grid-template-rows:repeat(8,minmax(42px,1fr))}
+.blankSlots span{border:1px solid #70464a;border-radius:5px;background:#ffeed609}
+@media(prefers-reduced-motion:no-preference){.blankSlots{animation:reveal .35s ease-out}}
+@container(max-width:520px){
+ .blankSchedule{padding:0 6px 8px}
+ .blankHours,.blankSlots{gap:3px}
+ .blankHours{font-size:clamp(9px,2.85cqw,13px)}
+ .blankTools .daySwitch button{width:88px}
+ .blankTools{gap:6px;font-size:12px}
+}
+.blankSchedule .blankSlots{grid-template-rows:none;grid-auto-rows:minmax(68px,1fr)}
+.demoSlot{grid-column:span 2;min-width:0;background:var(--paper);border-left:4px solid var(--red);border-radius:5px;text-align:left;color:var(--ink);padding:6px 8px;overflow:hidden}
+.demoSlot strong{display:block;font-size:14px;line-height:1.15;overflow-wrap:anywhere}
+.demoSlot small{display:block;margin-top:2px;letter-spacing:0;font-size:12px;color:#50252d;font-variant-numeric:tabular-nums}
+.demoSlot:hover{background:var(--gold)}
+@media(prefers-reduced-motion:no-preference){.demoSlot{animation:slotIn .35s ease-out}}
+.blankSchedule{overflow-x:auto;min-width:0}
+.blankSchedule :is(.blankHours,.blankSlots){min-width:1280px;font-size:14px}
+.timed{min-width:0;overflow-x:auto}
+.timed .hours,.timed .tracks{min-width:var(--axis)}
+@container(max-width:820px){.timed .hours{display:block}.timed .tracks{min-width:var(--axis)}}
+.blankHours{color:var(--paper)}

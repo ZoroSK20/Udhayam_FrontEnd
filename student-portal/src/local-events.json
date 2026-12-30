@@ -1,0 +1,399 @@
+{
+  "events": [
+    {
+      "name": "Project Expo",
+      "category": "Technical",
+      "department": "EEE",
+      "format": "2–4 members per team",
+      "rules": [
+        "It is a team event. Each team can have 2 to 4 members.",
+        "Projects must be related to Engineering, Technology and real-world applications.",
+        "Each team must explain the working principle, objectives and applications of their project.",
+        "Participants must arrange and display their projects within the allotted time.",
+        "Any required hardware, software and demonstration materials must be arranged by the participants.",
+        "Teams will be evaluated based on innovation, functionality, technical knowledge, creativity and practical applications.",
+        "The judges' decision will be final"
+      ],
+      "day": 1,
+      "time": "09:00",
+      "logo": "eee-expo"
+    },
+    {
+      "name": "PPT Presentation",
+      "category": "Technical",
+      "department": "EEE",
+      "format": "2–4 members per team",
+      "rules": [
+        "It is a team event. A team can have 2 to 4 members.",
+        "Topics should be related to Engineering.",
+        "Time limit: 7 minutes for presentation and 3 minutes for questions.",
+        "Teams must submit the PPT on a pen drive before the event starts.",
+        "Content must be original. Copied work will lead to disqualification.",
+        "Teams will be judged on content, innovation, presentation skills and answers to questions."
+      ],
+      "day": 1,
+      "time": "09:00",
+      "logo": "ppt-presentation"
+    },
+    {
+      "name": "Quiz Sprint",
+      "category": "Technical",
+      "department": "EEE",
+      "format": "Individual",
+      "rules": [
+        "It is an individual participation event.",
+        "Questions will be based on technical knowledge, general knowledge, aptitude and logical reasoning.",
+        "Participants must answer all questions within the allotted time.",
+        "Mobile phones, calculators and other electronic gadgets are strictly prohibited.",
+        "Points will be awarded for correct answers, and a tie-breaker round will be conducted if necessary.",
+        "Any form of malpractice or misconduct will lead to disqualification, and the organizers' decision will be final."
+      ],
+      "day": 1,
+      "time": "09:30",
+      "logo": "quiz-sprint"
+    },
+    {
+      "name": "Decode the Wire",
+      "category": "Non-Technical",
+      "department": "EEE",
+      "format": "2–3 members per team",
+      "rules": [
+        "Each team must consist of 2–3 participants.",
+        "Each team will be given a fixed time of 10 minutes to complete the challenge.",
+        "Participants must identify the correct wire connections using the clues and circuit diagrams provided by the organizers.",
+        "Mobile phones, internet access, and help from other teams are strictly prohibited.",
+        "Points will be awarded based on correct decoding, accuracy, teamwork, and successful completion of the challenge.",
+        "Participants must follow the instructions given by the event coordinators. Any unfair practice or damage to game materials may lead to disqualification.",
+        "The team that completes the challenge correctly with the highest score within the given time will be declared the winner."
+      ],
+      "day": 1,
+      "time": "09:30",
+      "logo": "decode-wire"
+    },
+    {
+      "name": "E-Gaming (Free Fire)",
+      "category": "Non-Technical",
+      "department": "EEE",
+      "format": "4 members per team",
+      "rules": [
+        "It is a squad event. Each squad must have 4 members.",
+        "Players must bring their own mobile phones, fully charged, with the game updated.",
+        "Only mobile devices are allowed. Emulators, hacks and third-party apps are strictly prohibited.",
+        "Room ID and password will be shared only with registered squads.",
+        "Winners will be decided on placement and kill points.",
+        "Abusive language or unfair play will lead to disqualification."
+      ],
+      "day": 1,
+      "time": "10:00",
+      "logo": "free-fire"
+    },
+    {
+      "name": "Technical Quiz",
+      "category": "Technical",
+      "department": "CSE",
+      "format": "Individual",
+      "rules": [
+        "About: A quiz that tests your basics in computing and your speed of thinking.",
+        "It is an individual event.",
+        "There will be three rounds: a written preliminary round, a semi-final round and a final round.",
+        "Questions will be based on programming, data structures, DBMS, operating systems, computer networks and general technology.",
+        "Mobile phones, smart watches and other electronic gadgets are not allowed.",
+        "Tie-breaker questions will be used if scores are equal.",
+        "The quiz master’s decision will be final."
+      ],
+      "day": 2,
+      "time": "10:00",
+      "logo": "technical-quiz"
+    },
+    {
+      "name": "Spot the Bot",
+      "category": "Technical",
+      "department": "CSE",
+      "format": "2 members per team",
+      "rules": [
+        "About: Can you tell what was made by a human and what was made by AI?",
+        "It is a team event. A team can have 2 members.",
+        "Teams will be shown text, images, audio, video and code, and must identify each as human-made or AI-generated.",
+        "Round 1: Text and images. Round 2: Audio, video and code, with a short reason for each answer.",
+        "Each question has a fixed time limit.",
+        "Use of mobile phones, the internet or AI detection tools is not allowed.",
+        "Teams will be ranked on correct answers; a tie-breaker round will be held if needed.",
+        "The judges’ decision will be final."
+      ],
+      "day": 1,
+      "time": "10:30",
+      "logo": "spot-the-bot"
+    },
+    {
+      "name": "Project Expo",
+      "category": "Technical",
+      "department": "CSE",
+      "format": "2–4 members per team",
+      "rules": [
+        "About: A platform to display and demonstrate your working projects and innovative ideas.",
+        "It is a team event. A team can have 2 to 4 members.",
+        "Projects may be software or hardware: web and mobile apps, AI, IoT, cyber security or any computing solution.",
+        "Each team gets 5 minutes for demonstration and 3 minutes for questions.",
+        "A working model or prototype is required.",
+        "Teams must bring their own laptop, components and accessories.",
+        "The work must be original. Copied or purchased projects will be disqualified.",
+        "Teams will be judged on innovation, usefulness, technical quality, working demonstration and presentation."
+      ],
+      "day": 1,
+      "time": "09:00",
+      "logo": "cse-expo"
+    },
+    {
+      "name": "Theme Photography",
+      "category": "Non-Technical",
+      "department": "CSE",
+      "format": "Individual",
+      "rules": [
+        "About: Capture a given theme through your own eyes and camera.",
+        "It is an individual event.",
+        "The theme will be announced on the spot.",
+        "Photos must be taken inside the campus during the event time, using a mobile phone or camera.",
+        "Each participant can submit only one photo, with a short caption.",
+        "Basic brightness, contrast and cropping edits are allowed. AI-generated or manipulated photos are not allowed.",
+        "Old or downloaded photos will lead to disqualification.",
+        "Judging is based on relevance to the theme, creativity, composition and clarity."
+      ],
+      "day": 1,
+      "time": "11:00",
+      "logo": "photography"
+    },
+    {
+      "name": "Gaming Corner",
+      "category": "Non-Technical",
+      "department": "CSE",
+      "format": "2 members per team",
+      "rules": [
+        "About: A fun zone of quick mini games that test focus, speed and teamwork.",
+        "It is a team event. A team can have 2 members.",
+        "The event has short mini games; the games and their rules will be explained on the spot.",
+        "Each game has a fixed time limit.",
+        "Points from all games will be added to decide the winners.",
+        "Unfair play or misbehaviour will lead to disqualification.",
+        "The coordinators’ decision will be final."
+      ],
+      "day": 2,
+      "time": "10:00",
+      "logo": "gaming-corner"
+    },
+    {
+      "name": "Paper Presentation",
+      "category": "Technical",
+      "department": "Biotechnology",
+      "format": "2–4 members per team",
+      "rules": [
+        "It is a team event. A team can have 2 to 4 members.",
+        "Topics should be related to Biotechnology.",
+        "Time limit: 7 minutes for presentation and 3 minutes for questions.",
+        "Teams must submit the PPT on a pen drive before the event starts.",
+        "Content must be original. Copied work will lead to disqualification.",
+        "Teams will be judged on content, innovation, presentation skills and answers to questions."
+      ],
+      "day": 1,
+      "time": "11:30",
+      "logo": "paper-presentation"
+    },
+    {
+      "name": "Project Expo",
+      "category": "Technical",
+      "department": "Biotechnology",
+      "format": "2–4 members per team",
+      "rules": [
+        "It is a team event. Each team can have 2 to 4 members.",
+        "Projects must be related to Biotechnology real-world applications.",
+        "Each team must explain the working principle, objectives and applications of their project.",
+        "Time limit: 5 minutes for presentation and 2 minutes for questions.",
+        "Participants must arrange and display their projects within the allotted time.",
+        "Any required hardware, software and demonstration materials must be arranged by the participants.",
+        "Teams will be evaluated based on innovation, functionality, technical knowledge, creativity and practical applications.",
+        "The judges' decision will be final"
+      ],
+      "day": 1,
+      "time": "09:00",
+      "logo": "biotech-expo"
+    },
+    {
+      "name": "Bio Hunt",
+      "category": "Technical",
+      "department": "Biotechnology",
+      "format": "3–4 members per team",
+      "rules": [
+        "It is a team event. A team can have 3 to 4 members.",
+        "The event consists of multiple rounds involving biotechnology-based riddles, image identification, and puzzles.",
+        "Each round will have a fixed time limit, announced before it begins.",
+        "Teams with the highest scores will move to the next round.",
+        "The team with the highest overall score will be declared the winner."
+      ],
+      "day": 1,
+      "time": "12:00",
+      "logo": "bio-hunt"
+    },
+    {
+      "name": "Pictionary",
+      "category": "Non-Technical",
+      "department": "Biotechnology",
+      "format": "3–4 members per team",
+      "rules": [
+        "It is a team event. A team can have 3 to 4 members.",
+        "Participants must identify words, movie names or phrases through drawings.",
+        "Speaking and writing are not allowed during the game.",
+        "Each turn will have a time limit of 60 seconds.",
+        "The team that guesses the maximum number of words correctly will be declared the winner."
+      ],
+      "day": 2,
+      "time": "12:00",
+      "logo": "pictionary"
+    },
+    {
+      "name": "Ad-Mad Show",
+      "category": "Non-Technical",
+      "department": "Biotechnology",
+      "format": "2–3 members per team",
+      "rules": [
+        "It is a team event. A team can have 2 to 3 members.",
+        "Participants will be given a product or topic for creating an advertisement poster.",
+        "Time limit: 5 mins for poster creation.",
+        "Teams will be given 2-3 mins to explain their advertisement.",
+        "Teams will be judged on creativity, originality, poster design and presentation."
+      ],
+      "day": 1,
+      "time": "12:30",
+      "logo": "ad-mad"
+    },
+    {
+      "name": "Ball Badminton",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Men & Women · Up to 10 players",
+      "rules": [],
+      "day": 1,
+      "time": "09:30",
+      "logo": "ball-badminton"
+    },
+    {
+      "name": "Basketball",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Men & Women · Up to 12 players",
+      "rules": [],
+      "day": 1,
+      "time": "13:00",
+      "logo": "basketball"
+    },
+    {
+      "name": "Carrom Doubles",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Men & Women · Up to 2 players",
+      "rules": [
+        "Each college may enter two men’s teams and two women’s teams."
+      ],
+      "day": 2,
+      "time": "10:00",
+      "logo": "carrom"
+    },
+    {
+      "name": "Chess",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Men & Women · Up to 5 players",
+      "rules": [],
+      "day": 1,
+      "time": "13:30",
+      "logo": "chess"
+    },
+    {
+      "name": "Cricket (Yellow Tennis)",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Men · 10 players",
+      "rules": [
+        "All cricket matches will be played using a yellow tennis ball only. Each team shall consist of 10 players (8 playing + 2 substitutes). Each match shall consist of 6 overs per innings. Each bowler must bowl a minimum of 1 over."
+      ],
+      "day": 2,
+      "time": "13:30",
+      "logo": "cricket"
+    },
+    {
+      "name": "Handball",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Men · Up to 14 players",
+      "rules": [],
+      "day": 1,
+      "time": "14:00",
+      "logo": "handball"
+    },
+    {
+      "name": "Kabaddi",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Men · Up to 14 players",
+      "rules": [],
+      "day": 2,
+      "time": "14:00",
+      "logo": "kabaddi"
+    },
+    {
+      "name": "Kho-Kho",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Men & Women · Up to 15 players",
+      "rules": [],
+      "day": 1,
+      "time": "14:30",
+      "logo": "kho-kho"
+    },
+    {
+      "name": "Table Tennis",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Men & Women · Up to 5 players",
+      "rules": [],
+      "day": 2,
+      "time": "14:30",
+      "logo": "table-tennis"
+    },
+    {
+      "name": "Throwball",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Women · Up to 14 players",
+      "rules": [],
+      "day": 1,
+      "time": "15:00",
+      "logo": "throwball"
+    },
+    {
+      "name": "Volleyball",
+      "department": "KIT Trophy",
+      "category": "Sports",
+      "format": "Men & Women · Up to 14 players",
+      "rules": [],
+      "day": 2,
+      "time": "15:00",
+      "logo": "volleyball"
+    }
+  ],
+  "tournamentRules": [
+    "The tournament is by invitation only.",
+    "Only Bonafide and regular students of Engineering and Polytechnic institutions are eligible to participate.",
+    "Participants must produce a Bonafide Certificate duly signed by the Principal and Physical Director of their respective institution.",
+    "Players must produce their College Identity Card at the time of registration. Without a valid ID card, players will not be permitted to participate.",
+    "An entry fee of Rs. 600/- will be collected per team for each game.",
+    "Last date for entries: 21 Feb 2027 (Entries through mobile phone or email: kitpd16@gmail.com).",
+    "NOTE: All the participating teams should report at the registration desk on 26 & 27 Feb 2027 before 8:00 A.M.",
+    "Teams must be present at the venue 30 minutes prior to the scheduled match time.",
+    "All players must report in proper sports uniform.",
+    "All matches will be conducted on a knock-out basis.",
+    "The decision of the referee/officials shall be final and binding.",
+    "Late entries will not be encouraged.",
+    "Accommodation and Food will not be provided.",
+    "In all matters, the decision of the Tournament Committee shall be final.",
+    "Players must maintain discipline within the college campus throughout the tournament."
+  ]
+}

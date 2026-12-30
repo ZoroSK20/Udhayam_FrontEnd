@@ -1,4 +1,4 @@
-.browsing .workspace>.row{display:none}
+.browsing .workspace>.row:not(.eventTools){display:none}
 .browsing main .workspace{padding:clamp(34px,5vh,72px) 4% 60px;align-self:center;margin:auto}
 .festival{text-align:center;container-type:inline-size}
 .festival h2{color:#fff5dc;font:normal clamp(49px,8.4cqw,108px)/1.2 Anton;letter-spacing:1px;outline:none;margin:0 0 4.2cqw;text-shadow:4px 5px #130d13;-webkit-text-stroke:1px #130d13}
@@ -66,3 +66,73 @@ dialog[open] article{animation:land .24s ease-out}
 .listing .pager{max-width:790px;margin:24px auto 0}
 .listing .pager span{font-size:13px}
 .festival h2 b{max-width:100%}
+@container(min-width:791px){
+ .festival:not(.listing) .posters:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+dialog:has(.eventRules){width:min(620px,94vw);max-height:85dvh;overscroll-behavior:contain;padding:clamp(22px,5vw,38px)}
+.eventRules ul{padding-left:1.25rem;color:var(--soft);line-height:1.55}
+.eventRules li{margin-bottom:10px;padding-left:4px}
+.eventRules li::marker{color:var(--coral)}
+.eventRules h4{margin:20px 0 10px;color:var(--gold)}
+.eventRules .btn{margin-bottom:0}
+.localCard .demoTime{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:#561821}
+.localCard .bookingNote:empty{display:none}
+.localCard .bookingNote{color:#8d1420;font-weight:700;font-size:13px;overflow-wrap:anywhere}
+.localCard[data-status=registered] .bookingNote{color:#185032}
+.localActions{width:100%;display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:auto;padding-top:6px}
+.localActions button{background:var(--paper);border:2px solid #130d13;border-radius:4px;box-shadow:3px 3px #130d13;font-size:14px;min-height:44px;color:var(--ink)}
+.localActions button:last-child{background:var(--red);color:white}
+.localActions button:is(:hover,:focus-visible){background:var(--gold);color:var(--ink);transform:translateY(-2px)}
+.localForm label{display:block;font-weight:700}
+.localForm .acceptRules{display:flex;align-items:center;gap:10px;font-size:14px}
+.acceptRules input{width:19px;height:19px;min-height:0;margin:0;accent-color:var(--red)}
+.localForm p{font-size:14px}
+.localForm .facts{margin:16px 0}
+.localActions button:last-child:disabled{background:#44383b;color:#fff;opacity:1;cursor:not-allowed;transform:none}
+
+/* Department badges and local team registration */
+.listing .localCard>small{font-size:clamp(14px,1.65cqw,17px);padding:6px 11px;letter-spacing:.06em}
+dialog .localForm>small,dialog:has(.facts) .eventRules>small{font-size:15px;letter-spacing:.05em}
+dialog:has(.teamRegistration){width:min(760px,95vw);max-height:90dvh;overscroll-behavior:contain;padding:clamp(20px,3vw,34px)}
+dialog:has(.teamRegistration) h3{padding-right:22px;margin-top:0;font-size:clamp(26px,4vw,36px)}
+.teamRegistration .facts{margin:10px 0 16px;padding:7px 0}
+.teamRegistration label{font-size:14px}
+.teamRegistration :is(input[name],select){font-weight:500;font-size:16px;min-height:43px;padding:9px 12px;margin:6px 0 0;border-radius:5px}
+.teamRegistration select:disabled{opacity:1;color:var(--ink)}
+.teamRegistration>label+label{margin-top:12px}
+.participant{min-width:0;margin:16px 0;padding:12px 16px 16px;border:1px solid #754149;border-radius:9px;background:var(--panel)}
+.participant legend{font-size:17px;font-weight:700;color:var(--gold);padding:0 7px}
+.personFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.personFields label{min-width:0}
+.formRules{margin:16px 0;color:var(--soft)}
+.formRules summary{width:fit-content;color:var(--gold);cursor:pointer;font-weight:700}
+.formRules ul{padding-left:1.2rem;font-size:14px;line-height:1.5}
+.formRules li+li{margin-top:6px}
+.teamRegistration .btn{margin-bottom:0}
+@media(max-width:550px){
+ .personFields{grid-template-columns:1fr}
+ .participant{padding:10px 12px 14px}
+ .teamRegistration .facts{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ dialog[open] article:has(.teamRegistration){animation:teamEnter .2s ease-out}
+}
+@keyframes teamEnter{from{opacity:0;transform:translateY(8px)}}
+
+/* Event artwork shares the ink outline and shadow used on the category covers. */
+.eventLogo{display:block;width:64px;height:auto;flex:none;filter:drop-shadow(1px 2px 0 #151017)}
+.localCard .eventLogo{width:clamp(96px,16cqw,148px);max-width:53%;margin:0 auto;filter:drop-shadow(2px 3px 0 #151017)}
+.eventHeading{display:flex;align-items:center;gap:16px;padding-right:16px;margin:0 0 12px}
+dialog:has(.facts) .eventHeading h3{margin:0;padding:0;min-width:0;font-size:clamp(24px,4vw,34px)}
+.eventRow .eventLogo{width:44px}
+.tile>.eventLogo{width:86px;margin-bottom:8px}
+@media(max-width:550px){
+ .eventHeading{gap:10px;padding-right:4px}
+ .eventHeading .eventLogo{width:48px}
+ .eventRow:has(.eventLogo){gap:9px}
+ .eventRow .eventLogo{width:32px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .localCard .eventLogo{transition:transform .34s cubic-bezier(.2,.85,.35,1.4)}
+ .localCard:is(:hover,:focus-within) .eventLogo{transform:rotate(-5deg) scale(1.08)}
+}

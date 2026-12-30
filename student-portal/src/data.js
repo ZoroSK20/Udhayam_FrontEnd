@@ -58,3 +58,8 @@ export const summary=rows=>{
  const days=new Set(rows.map(e=>e.day)).size
  return countLabel(rows)+(days>1?' across '+days+' days':'')
 }
+
+// Endpoints are exclusive so the next event can start at the previous finish.
+export function overlaps(a,b){
+ return a.start < (b.end ?? b.start+1) && b.start < (a.end ?? a.start+1)
+}

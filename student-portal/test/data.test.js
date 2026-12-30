@@ -34,3 +34,13 @@ test('private confirmed events need a matching inline record',()=>{
 test('API text cannot inject markup',()=>{
  assert.equal(escape('<b id="&">'), '&lt;b id=&quot;&amp;&quot;&gt;')
 })
+
+import {overlaps} from '../src/data.js'
+test('same and partially overlapping times clash, adjacent events and different days do not',()=>{
+ const first={start:540,end:570}
+ assert.ok(overlaps(first,first))
+ assert.ok(overlaps(first,{start:550,end:590}))
+ assert.ok(overlaps(first,{start:530,end:600}))
+ assert.ok(!overlaps(first,{start:570,end:600}))
+ assert.ok(!overlaps(first,{start:1980,end:2010}))
+})

@@ -2,18 +2,19 @@ import './schedule.css'
 import {escape,summary,countLabel} from './data.js'
 
 const pageSize=8
+const tickLabel=n=>String(Math.floor(n)).padStart(2,'0')+(Number.isInteger(n)?':00':':30')
 const colors=['#1498da','#ed502e','#5640ed','#ffa719','#de1c33','#893ed2','#e69b00','#009883']
 const signal=`<svg class="signal" viewBox="0 0 90 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M2 3H88M2 12H39M2 21H68"/></svg>`
 
 function timeline(rows,day){
  const first=Math.floor(day[0].minute/60)
  const last=Math.max(first+1,Math.ceil(day.at(-1).minute/60))
- const step=Math.ceil((last-first)/9)
+ const step=0.5
  const ticks=Array.from({length:Math.floor((last-first)/step)+1},(_,i)=>first+i*step)
  if(ticks.at(-1)!==last)ticks.push(last)
  const pos=hour=>5+90*(hour-first)/(last-first)
- return `<div class="timeline">
- <div class="hours" aria-hidden="true">${ticks.map(n=>`<span style="left:${pos(n)}%">${String(n).padStart(2,'0')}:00</span>`).join('')}</div>
+ return `<div class="timeline timed" style="--axis:${ticks.length*62}px">
+ <div class="hours" aria-hidden="true">${ticks.map(n=>`<span style="left:${pos(n)}%">${tickLabel(n)}</span>`).join('')}</div>
  <div class="tracks">
  <svg class="ruler" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 100">
  ${ticks.map((n,i)=>`<path d="M${pos(n)*10} 0v100" vector-effect="non-scaling-stroke" style="--index:${i}"/>`).join('')}
@@ -27,6 +28,7 @@ function timeline(rows,day){
 }
 
 export function mountSchedule(root,rows,initialDay,studentID){
+ const guest=studentID==null
  const days=new Map()
  rows.forEach((event,index)=>{
   if(!days.has(event.day))days.set(event.day,[])
@@ -35,13 +37,43 @@ export function mountSchedule(root,rows,initialDay,studentID){
  root.classList.add('program')
  root.innerHTML=`<div class="programHead"><h2>My schedule</h2>
  <div class="row"><button class="link" data-action="refresh">Refresh</button>
- ${rows.length?'<button class="download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Download PDF</button>':''}</div></div>
+ ${rows.length&&!guest?'<button class="download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Download PDF</button>':''}</div></div>
  <p class="scheduleSummary">${summary(rows)} · All times in IST (UTC+05:30)</p>
- ${rows.length?`<div class="daySwitch" role="group" aria-label="Schedule day">
+ ${rows.length&&!guest?`<div class="daySwitch" role="group" aria-label="Schedule day">
  ${[...days].map(([key,items])=>`<button data-day="${key}">${items[0].date}</button>`).join('')}
  </div><div class="dayContent" aria-live="polite"></div>`:
- '<div class="tile empty"><h3>No confirmed events yet</h3><p>Your schedule will update when your registration is confirmed.</p><button data-action="p1" class="btn red">Explore events →</button></div>'}`
- if(!rows.length)return
+ `<div class="row blankTools">
+ ${studentID==null?'<div class="daySwitch" role="group" aria-label="Schedule day"><button data-day="one">Day one</button><button data-day="two">Day two</button></div>':''}
+ <button class="link" data-action="p1">Explore events →</button></div>
+ <div class="timeline blankSchedule">
+ <div class="blankHours" aria-hidden="true">${Array.from({length:16},(_,i)=>`<span>${tickLabel(9+i/2)}</span>`).join('')}</div>
+ <div class="blankSlots">${'<span></span>'.repeat(16*pageSize)}</div></div>`}`
+ if(!rows.length||guest){
+  const tabs=root.querySelectorAll('[data-day]')
+  function selectEmpty(day){
+   tabs.forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.day===day)))
+   const slots=root.querySelector('.blankSlots')
+   if(!guest)return
+   const today=days.get(day)||[]
+   root.querySelector('.scheduleSummary').textContent='Demo times · '+countLabel(today)+' on day '+day+' · IST'
+   // Each event owns a row and includes both half-hour endpoint labels.
+   const blank='<span aria-hidden="true"></span>'
+   slots.innerHTML=Array.from({length:Math.max(pageSize,today.length)},(_,row)=>{
+    const e=today[row]
+    if(!e)return blank.repeat(16)
+    const column=(e.minute-540)/30
+    return blank.repeat(column)+`<button class="demoSlot" data-action="registered${e.index}"
+     title="${escape(e.name)} · ${escape(e.department)} · ${e.time} IST">
+     <strong>${escape(e.name)}</strong><small>${escape(e.department)}</small><small>${e.time}</small></button>`+blank.repeat(16-column-2)
+   }).join('')
+   slots.parentElement.scrollLeft=0
+   const first=slots.querySelector('button')
+   if(first)first.scrollIntoView({block:'nearest',inline:'nearest'})
+  }
+  tabs.forEach(tab=>tab.onclick=()=>selectEmpty(tab.dataset.day))
+  selectEmpty(initialDay||rows[0]?.day||'one')
+  return
+ }
  const tabs=root.querySelectorAll('.daySwitch button')
  function select(day){
   const today=days.get(day)

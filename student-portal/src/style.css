@@ -216,3 +216,6 @@ button:disabled{cursor:wait;opacity:.7}
 .pending{justify-self:start;background:var(--panel);padding:12px 16px;border-left:3px solid var(--gold)}
 .login .demoButton{margin-top:14px;min-height:48px}
 .demoButton+.guestLink{margin-top:14px}
+.registrationNotice{position:fixed;z-index:100;bottom:clamp(22px,5vh,52px);left:50%;translate:-50% 0;width:max-content;max-width:92vw;pointer-events:none;background:var(--paper);color:var(--ink);font-weight:700;padding:14px 22px;border-radius:6px;border-left:6px solid var(--red);box-shadow:0 6px 24px #0008}
+@media(prefers-reduced-motion:no-preference){.registrationNotice{animation:noticeIn 2.8s ease both}}
+@keyframes noticeIn{0%,100%{opacity:0;transform:translateY(8px)}10%,90%{opacity:1;transform:none}}

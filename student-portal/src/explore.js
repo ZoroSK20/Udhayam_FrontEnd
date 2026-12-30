@@ -20,6 +20,7 @@ export function categories(events){
  return [...themes.filter(t=>values.includes(t)),...values.filter(t=>!themes.includes(t))]
 }
 export function explore(category,events){
+ const placeholder=events[0]?.department?'Search by event or department':'Search by event or venue'
  if(!category)return `<div class="festival">${heading('Explore Events')}<div class="posters">${categories(events).map((name,i)=>{
  const count=events.filter(e=>e.category===name).length
  return `<button class="poster" style="--i:${i%4}" data-action="category${i}" aria-label="Explore ${escape(name)}">
@@ -27,28 +28,65 @@ export function explore(category,events){
  <em>${count} EVENT${count===1?'':'S'}</em><div>Explore <span>→</span></div></button>`}).join('')}</div></div>`
  return `<div class="festival listing"><button class="back" data-action="p1">← All categories</button>
  ${heading(category)}
- <input type="search" placeholder="Search by event or venue" aria-label="Search by event or venue">
+ <input type="search" placeholder="${placeholder}" aria-label="${placeholder}">
  <section aria-live="polite"></section></div>`
 }
-export function mountListing(root,category,events,registered,pending){
+export function updateBookingActions(root,events,statusOf){
+ for(const card of root.querySelectorAll('.localCard')){
+  const {state,match}=statusOf(events[Number(card.dataset.index)])
+  const control=card.querySelector('[data-action^="enrol"]')
+  control.disabled=state==='conflict'
+  control.textContent=state==='registered'?'View schedule':state==='conflict'?'Time conflict':'Register →'
+  card.dataset.status=state
+  card.querySelector('.bookingNote').textContent=state==='conflict'?
+   'Already booked · '+match.name+' ('+match.category+')':state==='registered'?'✓ Registered':''
+ }
+}
+
+export function eventLogo(event){
+ if(!event?.logoUrl)return ''
+ return `<img class="eventLogo" src="${escape(event.logoUrl)}" alt="" width="164" height="154" draggable="false">`
+}
+
+function localCards(items){
+ return items.map(({e,i},n)=>`
+  <article class="poster localCard" style="--i:${n%2}" data-index="${i}">
+   <small>${escape(e.department)}</small>
+   ${eventLogo(e)}
+   <strong>${escape(e.name)}</strong>
+   <em>${escape(e.format)}</em>
+   <span class="demoTime">Day ${e.day} · ${e.time} IST</span>
+   <span class="bookingNote" id="note-${i}"></span>
+   <section class="localActions"><button data-action="event${i}">View rules</button>
+    <button data-action="enrol${i}" aria-describedby="note-${i}">Register →</button></section>
+  </article>`).join('')
+}
+
+export function mountListing(root,category,events,statusOf,pending){
  const pageSize=12
  const search=root.querySelector('input[type=search]')
  const results=root.querySelector('section')
- const items=events.map((e,i)=>({e,i})).filter(({e})=>e.category===category)
+ const items=events.map((e,i)=>({e,i})).filter(({e})=>e.category===category).sort((a,b)=>a.e.start-b.e.start)
  function render(page=0){
   const query=search.value.trim().toLowerCase()
-  const matches=items.filter(({e})=>(e.name+' '+e.venue).toLowerCase().includes(query))
+  const matches=items.filter(({e})=>(e.name+' '+(e.department||e.venue)).toLowerCase().includes(query))
   const offset=page*pageSize
   const visible=matches.slice(offset,offset+pageSize)
-  results.innerHTML=visible.length?`<div class="posters">${visible.map(({e,i})=>`
-   <button class="poster" style="--i:${i%2}" data-action="event${i}">
-   <small>${e.team?'Team':'Individual'} · ${registered.has(e.id)?'Registered ✓':pending.has(e.id)?'Pending':availability(e)}</small>
-   ${art(Math.max(0,themes.indexOf(category)))}<strong>${escape(e.name)}</strong>
-   <em>${e.date} · ${e.time} IST · ${escape(e.venue)}</em>
-   <div>View details ${e.fee?'· '+price(e.fee):''} <span>→</span></div></button>`).join('')}</div>
+  const local=Boolean(visible[0]?.e.rules)
+  const cards=local?localCards(visible):visible.map(({e,i})=>{
+   const {state}=statusOf(e)
+   const label=state==='registered'?'Registered ✓':pending.has(e.id)?'Pending':state==='conflict'?'Time conflict':availability(e)
+   return `<button class="poster" style="--i:${i%2}" data-action="event${i}">
+    <small>${e.team?'Team':'Individual'} · ${label}</small>
+    ${art(Math.max(0,themes.indexOf(category)))}<strong>${escape(e.name)}</strong>
+    <em>${e.date} · ${e.time} IST · ${escape(e.venue)}</em>
+    <div>View details ${e.fee?'· '+price(e.fee):''} <span>→</span></div></button>`
+  }).join('')
+  results.innerHTML=visible.length?`<div class="posters">${cards}</div>
    ${matches.length>pageSize?`<div class="pager"><button ${page===0?'disabled':''}>← Previous</button>
    <span>${offset+1}–${offset+visible.length} of ${matches.length}</span>
    <button ${offset+visible.length===matches.length?'disabled':''}>Next →</button></div>`:''}`:'<p>No matching events.</p>'
+  if(local)updateBookingActions(results,events,statusOf)
   results.querySelectorAll('.pager button').forEach((btn,i)=>btn.onclick=()=>{
    render(page+(i?1:-1))
    search.scrollIntoView({block:'start'})

@@ -24,15 +24,13 @@ export function stage(main,step,html,editing=false){
  title.tabIndex=-1
  title.focus({preventScroll:true})
 }
-// Keep unfinished entries only while navigating within this page.
-let draft={}
 export function profileForm(main,student,onSave,editing){
  const field=(name,label,placeholder,opts='',wide=false)=>`<label class="${wide?'full':''}">${label}<input name="${name}" required placeholder="${placeholder}" ${opts}></label>`
  stage(main,1,`<section class="profilePanel">
  <h1>${editing?'Edit your profile':'Complete your profile'}</h1>
- <div class="identity">${googleIcon}<div><strong>Google account · Demo</strong>
- <span>Enter your details to create a sample schedule.</span></div></div>
- <p class="hint">Browser-only demo · 4 sample registrations across 2 days</p>
+ <div class="identity">${googleIcon}<div><strong>Google account</strong>
+ <span>Enter your details to complete your student profile.</span></div></div>
+ <p class="hint">All fields are required.</p>
  <form class="studentFields">
  ${field('name','Full name','Enter your name','autocomplete="name" maxlength="80"')}
  ${field('mobile','Mobile number','Enter 10 digits','type="tel" inputmode="tel" autocomplete="tel-national" maxlength="10" minlength="10" pattern="[0-9]{10}" title="Enter exactly 10 digits"')}
@@ -45,7 +43,7 @@ export function profileForm(main,student,onSave,editing){
  <button type="button" class="goBack full" data-action="${editing?'p8':'back'}">${editing?'Cancel':'← Back to register'}</button>
  </form></section>`,editing)
  const form=main.querySelector('form')
- const values=editing?student:draft
+ const values=student
  for(const input of form.elements){
   if(input.name&&input.type!=='checkbox')input.value=values[input.name]||''
  }
@@ -74,13 +72,14 @@ export function profileForm(main,student,onSave,editing){
   const input=event.target
   if(input===mobile)mobile.value=mobile.value.replace(/[^0-9]/g,'').slice(0,10)
   validate(input)
-  if(!editing)draft=data()
  }
- form.onsubmit=e=>{
+ form.onsubmit=async e=>{
   e.preventDefault()
   for(const input of form.elements)if(input.name)validate(input)
   if(!form.reportValidity())return
-  onSave(data())
-  if(!editing)draft={}
+  const submit=form.querySelector('.submitProfile')
+  if(submit.disabled)return
+  submit.disabled=true
+  try{await onSave(data())}finally{submit.disabled=false}
  }
 }

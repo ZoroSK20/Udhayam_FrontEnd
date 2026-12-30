@@ -1,212 +1,327 @@
 import {stage,profileForm,googleIcon} from './registration.js'
-import {mountSchedule} from "./schedule.js"
-import {explore,info,slots} from './explore.js'
-let category=null
-let preview=null
-const displayed=s=>preview===null?s:{...s,pass:preview}
+import {mountSchedule} from './schedule.js'
+import {explore,mountListing,info,categories,price} from './explore.js'
+import {api as liveApi,endpoint,checkoutUrl} from './api.js'
+import {escape,idOf,required,catalog,confirmed,summary} from './data.js'
+import {icon,artwork} from './artwork.js'
 import QRCode from 'qrcode'
+
 const main=document.querySelector('main'), dialog=document.querySelector('dialog')
-const button=(a,t,c='btn')=>`<button class="${c}" data-action="${a}">${t}</button>`
-const modal=(title,body)=>{dialog.querySelector('article').innerHTML='<h3>'+title+'</h3>'+body;dialog.showModal()}
-const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-const events=[
- ['Code Sprint','Technical','09:00','Lab 1',false,20],
- ['Circuit Clash','Technical','11:00','ECE Lab',true,21],
- ['Campus Quest','Non-Technical','13:00','Library',true,20],
- ['Frame Focus','Non-Technical','14:00','Gallery',false,21],
- ['Solo Spotlight','Culturals','15:00','Main stage',false,20],
- ['Street Dance','Culturals','16:00','Main stage',true,21],
- ['3×3 Basketball','Sports','17:00','Court A',true,20],
- ['Table Tennis','Sports','18:00','Indoor arena',false,21]]
-const passes=['Black · ₹100','Red · ₹300','White · ₹500']
 const pages=['Dashboard','Explore events','My pass','My teams','Registrations','Schedule','Notifications','Certificates','Profile','Log out']
-const key='udy-current-demo'
-let student, pending=null
-function login(){
- sessionStorage.removeItem(key)
- document.body.className='entry';document.title='Udhayam ’27 | Login / Register'
- stage(main,0,`<section class="login"><div class="inner">
- <h1>Login <span>/</span> Register</h1><p>Start a fresh demo with your details and a two-day sample schedule.</p>
- ${button('google',googleIcon+'Continue with Google')}
- </div>
- <div class="stub"><div class="bar"></div><div>ADMIT ONE<br/>UDY – 2027</div></div></section>`)
+const tiers=['black','red','white']
+const button=(a,t,c='btn')=>`<button class="${c}" data-action="${a}">${t}</button>`
+const card=(label,title,body)=>`<div class="tile"><small>${escape(label)}</small><h3>${escape(title)}</h3>${body}</div>`
+const browse=()=>button('p1','Explore events →','btn red')
+function modal(title,body){
+ dialog.querySelector('article').innerHTML='<h3>'+escape(title)+'</h3>'+body
+ if(!dialog.open)dialog.showModal()
 }
-function save(){sessionStorage[key]=JSON.stringify(student)}
-function newDemo(){
- // One individual event and one team event per day, rotated between logins.
- const round=(Number(localStorage.getItem('udy-demo-round'))||0)%4
- localStorage.setItem('udy-demo-round',String(round+1))
- const registered=[[0,2,3,5],[4,6,1,7],[0,6,3,1],[4,2,5,7]][round]
- const teams={}
- const samples={1:['Voltage','VOLT27'],2:['Trailblazers','HUNT27'],5:['Tempo','BEAT27'],6:['Hoops','HOOP27']}
- for(const id of registered)if(events[id][4])teams[id]=samples[id]
- return {id:'UDY-'+crypto.randomUUID().slice(0,8).toUpperCase(),registered,teams,pass:2,history:[]}
-}
-function profile(editing=false){
- profileForm(main,editing?student:null,fields=>{
-  student={...(editing?student:newDemo()),...fields}
-  save()
-  show(editing?8:0)
- },editing)
-}
-const card=(label,title,body)=>`<div class="tile"><small>${label}</small><h3>${title}</h3>${body}</div>`
-const eventCard=i=>{const [name,cat,time,place,team]=events[i]
- return card(cat+' · '+(team?'Team':'Solo'),name,'<p>'+events[i][5]+' Feb · '+time+' · '+place+'</p>'+button('event'+i,student.registered.includes(i)?'Registered ✓':'View details →'))}
-function show(page=0,day){
- document.body.className='inside';document.title=pages[page]+' | Udhayam ’27';document.querySelector('.menu').setAttribute('aria-expanded','false')
- let s=student,r=s.registered.slice().sort((a,b)=>events[a][5]-events[b][5]||events[a][2].localeCompare(events[b][2])),teams=Object.keys(s.teams)
- const views=[
- overview(s,r,teams),
- page===1?explore(category,events,s):'',
- passGallery(s),
- teams.length ? teams.map(i=>card(events[i][0],escape(s.teams[i][0]),
-  '<p>Invite code · <strong>'+escape(s.teams[i][1])+'</strong></p>'+
-  button('event'+i,r.includes(+i)?'Registered ✓':'Confirm registration')
-  )).join('')+button('p1','Explore events →','explore teamExplore') :
-  card('My teams','No teams yet','<p>Choose a team event to create a team or join with an invite code.</p>'+button('p1','Explore events →','btn red')),
- r.map(eventCard).join(''),null,
- r.map(i=>card('Demo registration',events[i][0],'Your registration is complete.')).join(''),
- card('Results pending','No certificates yet','<p>Eligible certificates will appear here after results.</p>'+button('p1','Explore events →','btn red')),
- card(s.id,escape(s.name),escape(s.college)+button('edit','Edit profile')+button('history','Payment history')+button('help','Help & support'))]
- main.innerHTML='<nav>'+pages.map((p,i)=>i===3?'':button('p'+i,icon(i)+p,i===page||(page===3&&i===4)?'active':'')).join('')+'</nav><div class=workspace><div class=row><h2>'+pages[page===3?4:page]+'</h2>'+button('p8',escape(s.name)+' · '+s.id,'account')+'</div>'+'<div class="'+(page===1?'explorer':page?'grid':'home')+'">'+(views[page]||card('Get started','No registrations yet',button('p1','Explore events')))+'</div>'
- main.querySelector('nav .active')?.setAttribute('aria-current','page')
- if(page===3||page===4){
-  const grid=main.querySelector('.grid')
-  grid.insertAdjacentHTML('beforebegin','<div class="regTabs">'+[4,3].map(j=>button('p'+j,icon(j)+(j===4?'My events':'My teams'),page===j?'current':'')).join('')+'</div>')
-  if(page===3)grid.classList.add('teams')
+const demoEnabled=import.meta.env.DEV && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+let api=liveApi
+async function startDemo(){
+ if(!demoEnabled)return
+ const request=++revision
+ try{
+  const {createDemo}=await import('./demo.js')
+  if(request!==revision)return
+  api=createDemo()
+  student=validateStudent(await api('/me'))
+  await show(0,undefined,null,student)
+ }catch{
+  if(request===revision)login('Unable to open the demo. Please try again.')
  }
- if(page===5)mountSchedule(main.querySelector(".workspace"),r,events,day,s.id)
- if(page===2)main.querySelector('.grid').classList.add('passPage')
- if(page===1){
-  document.body.classList.add('browsing')
-  const target=main.querySelector('.festival h2')
-  target.tabIndex=-1
-  target.focus({preventScroll:true})
- }
- if(page===0||page===2)drawCode(main,displayed(s))
- window.scrollTo(0,0)
 }
-function detail(i){
- const [name,cat,time,place,team]=events[i],s=student
- const eligible=s.pass===2||(s.pass===1&&i<4)
- modal(name,info(i,events)+(s.teams[i]?'<p>Team · '+escape(s.teams[i][0])+' · '+s.teams[i][1]+'</p>':'')+
- (s.registered.includes(i)?button('p2','Registered ✓ · View my pass'):!slots(i)?'<p>Registration is full.</p>':!eligible?button('need'+i,'Choose an eligible pass →'):team&&!s.teams[i]?button('create'+i,'Create team')+button('join'+i,'Join team'):button('register'+i,team?'Confirm team registration':'Confirm registration','btn red')))
-}
-document.addEventListener('click',e=>{
- const action=e.target.closest('[data-action]')?.dataset.action
- if(!action)return
+let student=null,events=[],rows=[],pending=new Set(),passes=[]
+let page=0,category=null,revision=0,saving=false
+const teamFor=e=>student?.teams?.find(team=>String(team.eventId)===e.id)
+const hasEvent=e=>rows.some(item=>item.id===e.id)
+
+function login(message=''){
+ revision++
+ api=liveApi
+ student=null
+ category=null
+ events=[]
+ rows=[]
+ passes=[]
+ pending.clear()
  dialog.close()
- const [,a,n]=action.match(/^([a-z]+)(\d*)$/),i=Number(n),s=student
- switch(a){
- case 'menu':document.querySelector('.menu').setAttribute('aria-expanded',String(document.body.classList.toggle('open')));return
- case "personal":return show(5,events[i]?.[5])
- case "help":return modal('Need help?', '<p>Choose Continue with Google and enter sample details, including a 10-digit mobile number. Accept the terms and select Complete registration to enter the dashboard.</p><p>For event entry, open My pass after registration. This preview uses sample events and test passes only.</p>')
- case 'privacy':return modal('Privacy','<p>This prototype stores sample profiles, teams and registrations in this browser. Use fictional details. Clearing site data removes them.</p>')
- case 'google':return profile()
- case 'back':return login()
- case 'terms':return modal('Demo terms','<p>Use fictional student details. Your sample profile and registrations are saved in this browser. This preview does not verify your identity or reserve a real event place.</p>'+button('close','Return to form'))
- case 'category':category=i;return show(1)
- case 'p':category=null;pending=null;if(i===9){preview=null;student=null;return login()}return show(i)
- case 'edit':return profile(true)
- case 'history':return modal('Payment history',(s.history||[passes[s.pass]]).filter(Boolean).join('<br>')||'No payments yet.')
- case 'event':return detail(i)
- case 'preview':
-  preview=i===s.pass?null:i
-  show(2)
-  main.querySelector('.enlarge')?.focus({preventScroll:true})
+ dialog.querySelector('article').replaceChildren()
+ stage(main,0,`<section class="login"><div class="inner">
+ <h1>Login <span>/</span> Register</h1><p>Sign in to register for events, access your pass and view your schedule.</p>
+ ${button('google',googleIcon+'Continue with Google')}
+ ${demoEnabled?button('demo','<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M10 8v8l6-4z" fill="currentColor" stroke-linejoin="round"/></svg>Try demo','btn red demoButton'):''}
+ ${button('p1','Browse events →','link guestLink')}
+ <div role="status" class="loginStatus">${escape(message)}</div>
+ </div><div class="stub"><div class="bar"></div><div>ADMIT ONE<br/>UDY – 2027</div></div></section>`)
+}
+
+function validateStudent(s){
+ idOf(s.id)
+ if(typeof s.profileComplete!=='boolean')throw Error('Missing profile status')
+ if(s.profileComplete)required(s.name)
+ if(s.pass){
+  if(!tiers.includes(s.pass.tier))throw Error('Unknown pass')
+  required(s.pass.qrPayload)
+ }
+ return s
+}
+async function session(signIn=false){
+ login()
+ const request=revision
+ const status=main.querySelector('.loginStatus')
+ if(signIn)status.textContent='Connecting to sign-in…'
+ try{
+  const user=validateStudent(await api('/me'))
+  if(request!==revision)return
+  student=user
+  if(user.profileComplete)await show(0,undefined,null,user)
+  else profile(false)
+ }catch(error){
+  if(request!==revision)return
+  if(error.status===401){
+   if(signIn)location.assign(endpoint('/auth/google'))
+  }else if(signIn)status.textContent='Sign-in is unavailable. Please try again later.'
+ }
+}
+function profile(editing){
+ revision++
+ profileForm(main,student,fields=>submit(async()=>{
+  const updated=validateStudent(await api('/me',editing?fields:{...fields,termsAccepted:true},'PUT'))
+  if(!updated.profileComplete)throw Error('Incomplete profile')
+  student=updated
+  await show(editing?8:0)
+ }),editing)
+}
+function frame(content){
+ document.body.className='inside'+(page===1?' browsing':'')
+ document.title=pages[page]+' | Udhayam ’27'
+ document.querySelector('.menu').setAttribute('aria-expanded','false')
+ const selected=page===3?4:page
+ const nav=student?pages.map((p,i)=>i===3?'':button('p'+i,icon(i)+(demoEnabled&&i===9&&api!==liveApi?'Exit demo':p),i===selected?'active':'')).join(''):
+  button('back',icon(9)+'Login / Register')+button('p1',icon(1)+'Explore events','active')
+ const account=student?button('p8',escape(student.name)+' · '+escape(student.id),'account'):''
+ main.innerHTML=`<nav>${nav}</nav><div class="workspace"><div class="row"><h2>${pages[selected]}</h2>${account}</div>${content}</div>`
+ main.querySelector('nav .active')?.setAttribute('aria-current','page')
+}
+function passList(items){
+ return items.map(p=>{
+  if(!tiers.includes(p.tier)||!Number.isSafeInteger(p.pricePaise)||p.pricePaise<0)throw Error('Invalid pass')
+  return {...p,id:idOf(p.id),name:required(p.name)}
+ })
+}
+async function show(next,day,selectedCategory=null,initialAccount=null){
+ const request=++revision
+ page=next
+ category=selectedCategory
+ const user=student
+ if(!user&&next!==1)return login()
+ dialog.close()
+ frame('<p role="status">Loading '+pages[next].toLowerCase()+'…</p>')
+ window.scrollTo(0,0)
+ try{
+  const needsEvents=next<=5&&next!==2
+  const [account,list,registrations,offers]=await Promise.all([
+   initialAccount??(user?api('/me'):null),
+   needsEvents?api('/events'):[],
+   user&&needsEvents?api('/me/registrations'):[],
+   next===2?api('/passes'):[]
+  ])
+  if(request!==revision)return false
+  if(user){
+   if(idOf(validateStudent(account).id)!==idOf(user.id))return login('Account changed. Sign in again.')
+   student=account
+   if(!student.profileComplete)return profile(false)
+  }
+  events=catalog(list)
+  rows=confirmed(registrations,events)
+  pending=new Set(registrations.filter(r=>r.status==='pending').map(r=>idOf(r.eventId)))
+  passes=passList(offers)
+  render(day)
+  return true
+ }catch(error){
+  if(request!==revision)return false
+  if(error.status===401&&user)return login('Your session expired. Sign in again.')
+  frame(card(pages[page],'Unable to load '+pages[page].toLowerCase(),
+    (error.status===404?'<p>The service is currently unavailable. Please try again later.</p>':'<p>Check your connection and try again.</p>')+button('refresh','Try again','btn red')+(!user?button('back','Back to sign-in'):'')))
+  return false
+ }
+}
+function render(day){
+ if(page===5){
+  frame('')
+  return mountSchedule(main.querySelector('.workspace'),rows,day,student.id)
+ }
+ if(page===1){
+  if(!categories(events).includes(category))category=null
+  const content=events.length?explore(category,events):
+   card('Explore events','No events published yet','<p>Check back when the programme is announced.</p>')
+  frame(`<div class="row eventTools">${student?'':button('back','← Sign in','link')}${button('refresh','Refresh','link')}</div><div class="explorer">${content}</div>`)
+  if(category)mountListing(main.querySelector('.listing'),category,events,new Set(rows.map(e=>e.id)),pending)
+  const target=main.querySelector('.festival h2')
+  if(target){target.tabIndex=-1;target.focus({preventScroll:true})}
   return
- case 'zoom':modal(passes[displayed(s).pass].split(' ')[0]+' pass','<p>'+s.id+' · Demo</p><canvas aria-label="Demo QR code"></canvas>');drawCode(dialog,displayed(s));return
- case 'need':pending=i
- case 'options':return modal('Select pass',passes.map((p,j)=>j===s.pass||j<(pending===null?0:pending<4?1:2)||s.registered.some(k=>j<(k<4?1:2))?'':button('buy'+j,artwork(j,false)+'<span>'+p+'</span>','passOption')).join('')||'Your current pass covers all events.')
- case 'buy':return modal('Demo checkout',artwork(i,false)+'<p>'+passes[i]+'<br>No money will be charged.</p>'+button('pay'+i,'Simulate payment','btn red')+button('retry'+i,'Simulate failure'))
- case 'retry':return modal('Payment failed',button('buy'+i,'Retry'))
- case 'pay':preview=null;(s.history??=[]).push(passes[i]);s.pass=i;save();show(2);if(pending!==null){detail(pending);pending=null}return
- case 'create':case 'join':{
- const create=a==='create',code=['','VOLT27','HUNT27','','','BEAT27','',''][i]||'HOOP27'
- modal(events[i][0],'<form><label>'+(create?'Team name':'Team code · Try '+code)+'<input required maxlength="36" pattern=".*\\S.*"></label><button class="btn red">'+(create?'Create team':'Join team')+'</button></form>')
- dialog.querySelector('form').onsubmit=ev=>{
- ev.preventDefault()
- let input=dialog.querySelector('input'),v=input.value.trim()
- const c=create?crypto.randomUUID().slice(0,6).toUpperCase():v.toUpperCase(),k='team-'+i+'-'+c
- if(!create&&c!==code&&!localStorage[k]){input.setCustomValidity('Unknown code for this event');input.reportValidity();input.oninput=()=>input.setCustomValidity('');return}
- if(create)localStorage[k]=v
- s.teams[i]=[localStorage[k]||'Team '+code,c];save();dialog.close();show(3);detail(i)
- };return}
- case 'register':
- if(s.registered.includes(i))return detail(i)
- if(!slots(i))return modal('Event full','All places have been taken.')
- if(s.pass<(i<4?1:2)||events[i][4]&&!s.teams[i])return detail(i)
- if(!s.registered.includes(i))s.registered.push(i);save();show(4);modal('Registration successful','<p>'+events[i][0]+' is on your schedule.</p>'+button("personal"+i,'View schedule'))
  }
-})
-login()
-window.addEventListener('pageshow',event=>{
- if(event.persisted){
-  dialog.close()
-  student=null
-  preview=pending=category=null
-  login()
+ const tabs=[3,4].includes(page)?'<div class="regTabs">'+[4,3].map(j=>button('p'+j,icon(j)+(j===4?'My events':'My teams'),page===j?'current':'')).join('')+'</div>':''
+ const classes=['home','','passPage','grid teams']
+ frame(tabs+'<div class="'+(classes[page]||'grid')+'">'+content()+'</div>')
+ if(page===0||page===2)drawCode(main)
+}
+function content(){
+ const s=student
+ switch(page){
+ case 0:return overview()
+ case 2:return passGallery()
+ case 3:return (s.teams?.map(team=>{
+  const i=events.findIndex(e=>e.id===String(team.eventId))
+  return card(events[i]?.name||team.eventName||'Team',team.name,
+   (team.code?'<p>Invite code · <strong>'+escape(team.code)+'</strong></p>':'')+
+   (i<0?'':button('event'+i,hasEvent(events[i])?'Registered ✓':'View registration')))
+ }).join('')||card('My teams','No teams yet','<p>Choose a team event to create or join a team.</p>'))+button('p1','Explore events →','explore teamExplore')
+ case 4:{
+  const confirmedCards=rows.map((e,i)=>card(e.category,e.name,`<p>${e.date} · ${e.time} IST<br>${escape(e.venue)}</p>`+button('registered'+i,'Registration details'))).join('')
+  const awaiting=events.filter(e=>pending.has(e.id)&&!hasEvent(e)).map(e=>card('Pending confirmation',e.name,
+   '<p>This event will appear in your schedule once confirmed.</p>'+button('refresh','Check status'))).join('')
+  return confirmedCards+awaiting||card('My events','No confirmed registrations',browse())
  }
-})
-
-function icon(i){
- const paths=[
- 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
- 'M12 2a10 10 0 1 0 .01 0M16 8l-2 6-6 2 2-6z',
- 'M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 6v2m0 3v2m0 3v2',
- 'M9 4a4 4 0 1 0 .01 0M2 20v-2q0-4 7-4t7 4v2M16 4q7 4 0 8m2 3q4 1 4 5',
- 'M5 3h14v18H5zM8 9l3 3 5-5M9 16h6',
- 'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 15h2m4 0h2',
- 'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0',
- 'M12 2a7 7 0 1 0 .1 0M8 15l-1 7 5-3 5 3-1-7',
- 'M12 3a4 4 0 1 0 .01 0M4 21q0-7 8-7t8 7z',
- 'M11 3H4v18h7M9 12h13l-5-5m5 5-5 5']
- return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="${paths[i]}"/></svg>`
+ case 6:return s.notifications?.map(n=>card('Update',n.title,'<p>'+escape(n.message)+'</p>')).join('')||card('Updates','No notifications yet','')
+ case 7:return s.certificates?.map((c,i)=>card('Certificate',c.name,button('certificate'+i,'Open certificate'))).join('')||card('Certificates','No certificates yet','<p>Eligible certificates will appear here after results.</p>'+browse())
+ case 8:return card(s.id,s.name,escape(s.college)+button('edit','Edit profile')+button('history','Payment history')+button('help','Help & support'))
+ }
 }
-function overview(s,r,teams){
- const schedule=r.map(i=>{
-  const [title,cat,time,venue]=events[i]
-  return button('event'+i,`<strong>${time}</strong><span>${title}<em>${events[i][5]} Feb · ${cat} · ${venue}</em></span>↗`,'eventRow')
- }).join('')
- return `<div class="hero"><small>20–21 FEB 2027 &nbsp; / &nbsp; KIT, COIMBATORE</small>
- <h2>Welcome, <span>${escape(s.name.split(' ')[0])}!</span></h2>${button('p1','Explore events &nbsp; →','explore')}</div>
- ${activeTicket(s)}
- <div class="stats">${[[4,r.length],[3,teams.length],[7,0]].map(([i,count])=>button('p'+i,icon(i)+pages[i]+'<b>'+count+'</b>','stat')).join('')}</div>
- <div class="panels"><div class="agenda"><div class="row"><div><h3>My schedule</h3><p class="demoSummary">Demo · ${r.length} registered events across ${new Set(r.map(i=>events[i][5])).size} days</p></div>${button("p5",'View all →','link')}</div>
- ${schedule||'<p>Register for an event to add it to your schedule.</p>'}</div>
-</div>`
+function overview(){
+ const schedule=rows.slice(0,5).map((e,i)=>button('registered'+i,`<strong>${e.time} IST</strong><span>${escape(e.name)}<em>${e.date} · ${escape(e.category)} · ${escape(e.venue)}</em></span>↗`,'eventRow')).join('')
+ return `<div class="hero"><small>UDHAYAM &nbsp; / &nbsp; KIT, COIMBATORE</small>
+ <h2>Welcome, <span>${escape(student.name.split(' ')[0])}!</span></h2>${button('p1','Explore events &nbsp; →','explore')}</div>
+ ${activeTicket()}
+ ${pending.size?button('p4','Awaiting confirmation · '+pending.size+' &nbsp; View status →','link pending') : ''}
+ <div class="stats">${[[4,rows.length],[3,student.teams?.length||0],[7,student.certificates?.length||0]].map(([i,count])=>button('p'+i,icon(i)+pages[i]+'<b>'+count+'</b>','stat')).join('')}</div>
+ <div class="panels"><div class="agenda"><div class="row"><div><h3>My schedule</h3><p class="scheduleSummary">${summary(rows)}</p></div>${button('p5','View all →','link')}</div>
+ ${schedule||'<p>Register for an event to add it to your schedule.</p>'}</div></div>`
 }
-
-function artwork(tier,active){
- const first=[3,1,5][tier]
- return `<span class="admission tier${tier}">
- <svg class="trace" aria-hidden="true" viewBox="0 0 100 43.23" preserveAspectRatio="none"><path pathLength="100" d="M5 2.16H66V41.07H5Z M75.5 2.16H96.5V41.07H75.5Z"/></svg><span class="print"><span class="spider"><img alt="" src="/passes/image${first}.png"></span>
- <img class="lettering" src="/passes/image${first+1}.png" alt="Udhayam"></span>
- <span class="perforation"></span><span class="codeStub">${active?'<canvas aria-label="Demo pass QR code"></canvas>':'₹'+[100,300,500][tier]}</span></span>`
-}
-function drawCode(container,s){
+function drawCode(container){
  const canvas=container.querySelector('canvas')
- if(canvas&&s.pass>=0)QRCode.toCanvas(canvas,'DEMO:'+s.id+':'+s.pass,{scale:8})
+ if(canvas&&student.pass)QRCode.toCanvas(canvas,student.pass.qrPayload,{scale:8}).catch(()=>canvas.replaceWith('QR unavailable'))
 }
-function activeTicket(student,expanded=false){
- const s=displayed(student)
- if(s.pass<0)return expanded?'':card('My pass','No active pass',button('p2','Choose a pass →','btn red'))
- const name=passes[s.pass].split(' ')[0]
- return `<div class="wallet tier${s.pass}">
- ${button('zoom',artwork(s.pass,true),'enlarge')}
- <div class="passcopy"><small>${preview===null?'MY PASS · DEMO':'DEMO PREVIEW'}</small><h3>${name} pass</h3><div>${s.id}</div>
+function activeTicket(expanded=false){
+ const pass=student.pass
+ if(!pass)return expanded?'':card('My pass','No active pass',button('p2','Choose a pass →','btn red'))
+ const tier=tiers.indexOf(pass.tier)
+ return `<div class="wallet tier${tier}">
+ ${button('zoom',artwork(tier,true),'enlarge')}
+ <div class="passcopy"><small>MY PASS</small><h3>${escape(pass.name||pass.tier+' pass')}</h3><div>${escape(student.id)}</div>
  ${button(expanded?'zoom':'p2',expanded?'Enlarge QR':'Open pass →','btn red')}</div></div>`
 }
-function passGallery(s){
- const current=displayed(s).pass
- const controls=passes.map((p,j)=>`<button data-action="preview${j}" aria-pressed="${j===current}"><span class="swatch tier${j}"></span>${p.split(' ')[0]}</button>`).join('')
- const options=passes.map((p,j)=>{
-  const unavailable=s.registered.some(k=>j<(k<4?1:2))
-  const checkout=!unavailable&&s.pass!==j?button('buy'+j,'Select pass →','btn red'):''
-  const name=p.split(' ')[0]
-  return `<div class="tile"><button class="sample" aria-label="Preview ${name} ticket" data-action="preview${j}">${artwork(j,false)}</button>
-  <h3>${p}</h3><p>${['Spectator entry only','Technical and non-technical events','All four event categories'][j]}</p>
-  ${button(current===j?'zoom':'preview'+j,current===j?'Enlarge QR':'Preview '+name+' pass →','btn previewBtn')}${checkout}</div>`
+function passGallery(){
+ const options=passes.map((p,i)=>{
+  const active=p.tier===student.pass?.tier
+  return `<div class="tile">${artwork(tiers.indexOf(p.tier),false,price(p.pricePaise))}
+  <h3>${escape(p.name)} · ${price(p.pricePaise)}</h3><p>${escape(p.description)}</p>
+  ${active?'<strong>Active pass</strong>':p.available===true?button('buy'+i,'Select pass →','btn red'):'<strong>Unavailable</strong>'}</div>`
  }).join('')
- return '<div class="switcher" role="group" aria-label="Preview a pass">'+controls+'</div>'+activeTicket(s,true)+'<h3>Festival passes</h3><div class="grid">'+options+'</div>'
+ return activeTicket(true)+'<h3>Pass options</h3><div class="grid">'+(options||'<p>No passes currently on sale.</p>')+'</div>'
 }
+
+function detail(e){
+ const i=events.indexOf(e)
+ const team=teamFor(e)
+ let actions
+ if(hasEvent(e))actions='<p>Registration confirmed</p>'+button('schedule'+rows.indexOf(e),'View in schedule →','btn red')
+ else if(pending.has(e.id))actions='<p>Confirmation pending. Refresh to check your registration before paying again.</p>'+button('refresh','Check status')
+ else if(!e.open||e.remaining===0||e.start<=Date.now())actions=''
+ else if(!student)actions=button('google','Sign in to register','btn red')
+ else if(e.requiresPass)actions='<p>An eligible pass is required.</p>'+button('p2','Choose a pass →','btn red')
+ else if(e.team&&!team)actions=button('create'+i,'Create a team','btn red')+button('join'+i,'Join a team')
+ else actions=(team?'<p>Team · '+escape(team.name)+'</p>':'')+button('register'+i,e.fee?'Pay '+price(e.fee)+' & register':team?'Confirm team registration':'Confirm registration','btn red')
+ modal(e.name,info(e)+actions)
+}
+
+async function submit(operation){
+ if(saving)return
+ saving=true
+ modal('Please wait','<p role="status">Contacting the server…</p>')
+ try{
+  await operation()
+ }catch(error){
+  if(error.status===401)return login('Your session expired. Sign in again.')
+  const text=error.status===409?'Availability or registration status has changed.':
+   error.status===422?'Check your details and try again.':
+   'We could not confirm the result. Check your status before trying again.'
+  modal('Request not confirmed','<p role="alert">'+text+'</p>'+button(document.body.classList.contains('inside')?'refresh':'close',document.body.classList.contains('inside')?'Refresh status':'Return'))
+ }finally{saving=false}
+}
+async function checkout(payload){
+ const response=await api('/checkout',payload)
+ location.assign(checkoutUrl(required(response.checkoutUrl)))
+}
+function register(e){
+ if(!e.open||e.start<=Date.now()||e.remaining===0||hasEvent(e)||pending.has(e.id))return show(page)
+ const payload={eventId:e.id}
+ if(e.team)payload.teamId=idOf(teamFor(e).id)
+ if(e.fee)return checkout(payload)
+ return submitRegistration(payload)
+}
+async function submitRegistration(payload){
+ await api('/registrations',payload)
+ if(!await show(4))return
+ const index=rows.findIndex(row=>row.id===payload.eventId)
+ if(index>=0)modal('Registration confirmed','<p>'+escape(rows[index].name)+'</p>'+button('schedule'+index,'View my schedule →','btn red'))
+ else modal('Awaiting confirmation','<p>The event will appear in your schedule once confirmed.</p>'+button('refresh','Check status'))
+}
+function teamForm(e,create){
+ modal(e.name,'<form><label>'+(create?'Team name':demoEnabled&&api!==liveApi?'Team code · Try DEMO27':'Team code')+'<input required maxlength="36" pattern=".*\\S.*"></label><button class="btn red">'+(create?'Create team':'Join team')+'</button></form>')
+ dialog.querySelector('form').onsubmit=ev=>{
+  ev.preventDefault()
+  const value=dialog.querySelector('input').value.trim()
+  submit(async()=>{
+   await api('/teams',{eventId:e.id,[create?'name':'code']:value})
+   if(await show(3)){
+    const updated=events.find(item=>item.id===e.id)
+    if(updated&&teamFor(updated))detail(updated)
+   }
+  })
+ }
+}
+function refresh(){
+ const day=main.querySelector('[data-day][aria-pressed="true"]')?.dataset.day
+ return show(page,day,category)
+}
+document.addEventListener('click',ev=>{
+ const action=ev.target.closest('[data-action]')?.dataset.action
+ if(!action||saving)return
+ dialog.close()
+ const [,a,n]=action.match(/^([a-z]+)(\d*)$/),i=Number(n)
+ switch(a){
+ case 'menu':document.querySelector('.menu').setAttribute('aria-expanded',String(document.body.classList.toggle('open')));return
+ case 'help':return modal('Need help?', '<p>Browse events by category. Sign in with Google to register. If a pass is required, choose one in My pass before registering.</p><p>Only confirmed events appear in My schedule. All times are in India Standard Time.</p>')
+ case 'privacy':return modal('Privacy','<p>Your profile and registrations are requested from the event service when you sign in. Sign out before leaving a shared device.</p>')
+ case 'terms':return modal('Registration terms','<p>Provide accurate details and follow the eligibility requirements for each event. Registration is subject to availability and confirmation.</p>'+button('close','Return to form'))
+ case 'demo':return startDemo()
+ case 'google':return session(true)
+ case 'back':return student?submit(async()=>{await api('/auth/logout',{});login()}):login()
+ case 'category':category=categories(events)[i];render();window.scrollTo(0,0);return
+ case 'p':return i===9?submit(async()=>{await api('/auth/logout',{});login()}):show(i)
+ case 'refresh':return refresh()
+ case 'edit':return profile(true)
+ case 'history':return modal('Payment history',student.payments?.map(p=>'<p>'+escape(p.name)+' · '+price(p.amountPaise)+' · '+escape(p.status)+'</p>').join('')||'No payments yet.')
+ case 'certificate':return submit(()=>{location.assign(checkoutUrl(required(student.certificates[i].url)))})
+ case 'event':return detail(events[i])
+ case 'registered':return detail(rows[i])
+ case 'schedule':return show(5,rows[i].day)
+ case 'zoom':modal('My pass','<p>'+escape(student.id)+'</p><canvas aria-label="Pass QR code"></canvas>');drawCode(dialog);return
+ case 'buy':{
+  const p=passes[i]
+  return modal(p.name,artwork(tiers.indexOf(p.tier),false,price(p.pricePaise))+'<p>'+escape(p.description)+'</p>'+button('pay'+i,p.pricePaise?'Pay '+price(p.pricePaise):'Continue to checkout','btn red'))
+ }
+ case 'pay':return submit(()=>checkout({passId:passes[i].id}))
+ case 'create':case 'join':return teamForm(events[i],a==='create')
+ case 'register':return submit(()=>register(events[i]))
+ }
+})
+dialog.addEventListener('cancel',event=>{if(saving)event.preventDefault()})
+window.addEventListener('pageshow',event=>{if(event.persisted)session()})
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&!saving&&!dialog.open&&document.body.classList.contains('inside')&&page<=5&&
+    !main.querySelector('input[type=search]')?.value&&!main.querySelector('.pager button:first-child:enabled'))refresh()
+})
+session()

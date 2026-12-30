@@ -1,3 +1,4 @@
+import {escape} from './data.js'
 import './explore.css'
 
 const drawings=[
@@ -11,35 +12,58 @@ function art(i){
  <path stroke-width="2" fill="${['#ffd636','#ffcb64','#ffd636','#ffce63'][i]}" d="M5 77l24-10L6 26l45 16L47 7l24 23L96 2l4 34 48-21-23 43 32-1-23 25 22 30-40-4 5 34-36-21-27 24-7-28-45 12 20-36z"/>
  <g transform="rotate(${[-9,12,-7,23][i]} 80 75)">${drawings[i]}</g></svg>`
 }
-const categories=['Technical','Non-Technical','Culturals','Sports']
-const descriptions=[
- 'Solve three programming challenges in 60 minutes. Work independently in C++, Java or Python. Lab computers are provided.',
- 'Build and debug a working circuit with your teammates in 90 minutes. Components and tools are provided.',
- 'Follow clues across campus in a 45-minute treasure hunt. Bring one charged phone per team.',
- 'Capture campus life in one original photograph. Shoot on a phone or camera and submit the unedited frame within 45 minutes.',
- 'Perform a solo vocal or instrumental piece of up to four minutes. Bring your own instrument or backing track.',
- 'Perform a three to five minute group routine. Submit your backing track at the stage desk before check-in.',
- 'Play half-court basketball in teams of three. Games end at 21 points or after ten minutes. Wear court shoes.',
- 'Play singles in a best-of-three match. Each game goes to 11 points. Bring your own paddle.'
-]
-const capacities=[60,20,30,40,24,18,16,32]
-const taken=[42,14,23,28,18,12,15,20]
-export const slots=i=>Math.max(0,capacities[i]-taken[i]-Number(JSON.parse(sessionStorage.getItem('udy-current-demo')||'null')?.registered.includes(i)??false))
-const letters=t=>[...t].map((l,j)=>`<span style="--j:${j}">${l}</span>`).join('')
-const heading=t=>`<h2 aria-label="${t}">${t.split(' ').map(w=>`<b aria-hidden="true">${letters(w)}</b>`).join(' ')}</h2>`
-export function explore(index,events,student){
- if(index===null)return `<div class="festival">${heading('Explore Events')}<div class="posters">${categories.map((name,i)=>`
- <button class="poster" style="--i:${i}" data-action="category${i}" aria-label="Explore ${name}">
- <small>VOL. 0${i+1}</small>${art(i)}<strong>${letters(name)}</strong>
- <em>02 EVENTS</em><div>Explore <span>→</span></div></button>`).join('')}</div></div>`
- return `<div class="festival listing"><button class="back" data-action="p1">← All categories</button>
- ${heading(categories[index])}<div class="posters">${events.map(([name,cat,time,place,team],i)=>cat!==categories[index]?'':`
- <button class="poster" style="--i:${i%2}" data-action="event${i}">
- <small>${team?'Team':'Individual'} · ${student.registered.includes(i)?'Registered ✓':slots(i)+' spots left'}</small>
- ${art(index)}<strong>${name}</strong><em>${events[i][5]} Feb · ${time} · ${place}</em><div>View details <span>→</span></div></button>`).join('')}</div></div>`
+const themes=['Technical','Non-Technical','Culturals','Sports']
+const letters=t=>[...t].map((l,j)=>`<span style="--j:${j}">${escape(l)}</span>`).join('')
+const heading=t=>`<h2 aria-label="${escape(t)}">${t.split(' ').map(w=>`<b aria-hidden="true">${letters(w)}</b>`).join(' ')}</h2>`
+export function categories(events){
+ const values=[...new Set(events.map(e=>e.category))]
+ return [...themes.filter(t=>values.includes(t)),...values.filter(t=>!themes.includes(t))]
 }
-export function info(i,events){
- const [,cat,time,place,team]=events[i]
- return `<small>${cat} · ${team?'Team':'Individual'}</small><p>${descriptions[i]}</p>
- <div class="facts">${events[i][5]} Feb 2027 · ${time} · ${place}<br>${i<4?'Red or White pass':'White pass'} · ${slots(i)} ${team?'team spots':'spots'} left</div>`
+export function explore(category,events){
+ if(!category)return `<div class="festival">${heading('Explore Events')}<div class="posters">${categories(events).map((name,i)=>{
+ const count=events.filter(e=>e.category===name).length
+ return `<button class="poster" style="--i:${i%4}" data-action="category${i}" aria-label="Explore ${escape(name)}">
+ <small>VOL. ${String(i+1).padStart(2,'0')}</small>${art(Math.max(0,themes.indexOf(name)))}<strong>${letters(name)}</strong>
+ <em>${count} EVENT${count===1?'':'S'}</em><div>Explore <span>→</span></div></button>`}).join('')}</div></div>`
+ return `<div class="festival listing"><button class="back" data-action="p1">← All categories</button>
+ ${heading(category)}
+ <input type="search" placeholder="Search by event or venue" aria-label="Search by event or venue">
+ <section aria-live="polite"></section></div>`
+}
+export function mountListing(root,category,events,registered,pending){
+ const pageSize=12
+ const search=root.querySelector('input[type=search]')
+ const results=root.querySelector('section')
+ const items=events.map((e,i)=>({e,i})).filter(({e})=>e.category===category)
+ function render(page=0){
+  const query=search.value.trim().toLowerCase()
+  const matches=items.filter(({e})=>(e.name+' '+e.venue).toLowerCase().includes(query))
+  const offset=page*pageSize
+  const visible=matches.slice(offset,offset+pageSize)
+  results.innerHTML=visible.length?`<div class="posters">${visible.map(({e,i})=>`
+   <button class="poster" style="--i:${i%2}" data-action="event${i}">
+   <small>${e.team?'Team':'Individual'} · ${registered.has(e.id)?'Registered ✓':pending.has(e.id)?'Pending':availability(e)}</small>
+   ${art(Math.max(0,themes.indexOf(category)))}<strong>${escape(e.name)}</strong>
+   <em>${e.date} · ${e.time} IST · ${escape(e.venue)}</em>
+   <div>View details ${e.fee?'· '+price(e.fee):''} <span>→</span></div></button>`).join('')}</div>
+   ${matches.length>pageSize?`<div class="pager"><button ${page===0?'disabled':''}>← Previous</button>
+   <span>${offset+1}–${offset+visible.length} of ${matches.length}</span>
+   <button ${offset+visible.length===matches.length?'disabled':''}>Next →</button></div>`:''}`:'<p>No matching events.</p>'
+  results.querySelectorAll('.pager button').forEach((btn,i)=>btn.onclick=()=>{
+   render(page+(i?1:-1))
+   search.scrollIntoView({block:'start'})
+   results.querySelector('.poster')?.focus({preventScroll:true})
+  })
+ }
+ search.oninput=()=>render()
+ render()
+}
+export function availability(e){
+ if(!e.open||e.start<=Date.now())return 'Registration closed'
+ return e.remaining===0?'Full':e.remaining==null?'Open':e.remaining+' spots left'
+}
+export const price=paise=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0}).format(paise/100)
+export function info(e){
+ return `<small>${escape(e.category)} · ${e.team?'Team':'Individual'}</small><p>${escape(e.description)}</p>
+ <div class="facts">${e.date} · ${e.time} IST · ${escape(e.venue)}<br>${availability(e)}${e.fee?' · '+price(e.fee):''}</div>`
 }

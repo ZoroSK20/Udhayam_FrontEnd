@@ -1,45 +1,55 @@
 import './schedule.css'
+import {escape,summary,countLabel} from './data.js'
 
-const hour=n=>(Math.floor(n)%12||12)+(Number.isInteger(n)?'':':'+String(Math.round(n%1*60)).padStart(2,'0'))+(n<12?' AM':' PM')
 const pageSize=8
 const colors=['#1498da','#ed502e','#5640ed','#ffa719','#de1c33','#893ed2','#e69b00','#009883']
-const ticks=Array.from({length:10},(_,i)=>9+i)
 const signal=`<svg class="signal" viewBox="0 0 90 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M2 3H88M2 12H39M2 21H68"/></svg>`
 
-function timeline(rows){
+function timeline(rows,day){
+ const first=Math.floor(day[0].minute/60)
+ const last=Math.max(first+1,Math.ceil(day.at(-1).minute/60))
+ const step=Math.ceil((last-first)/9)
+ const ticks=Array.from({length:Math.floor((last-first)/step)+1},(_,i)=>first+i*step)
+ if(ticks.at(-1)!==last)ticks.push(last)
+ const pos=hour=>5+90*(hour-first)/(last-first)
  return `<div class="timeline">
- <div class="hours" aria-hidden="true">${ticks.map(n=>`<span>${hour(n)}</span>`).join('')}</div>
+ <div class="hours" aria-hidden="true">${ticks.map(n=>`<span style="left:${pos(n)}%">${String(n).padStart(2,'0')}:00</span>`).join('')}</div>
  <div class="tracks">
  <svg class="ruler" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 100">
- ${ticks.map((_,i)=>`<path d="M${50+i*100} 0v100" vector-effect="non-scaling-stroke" style="--index:${i}"/>`).join('')}
+ ${ticks.map((n,i)=>`<path d="M${pos(n)*10} 0v100" vector-effect="non-scaling-stroke" style="--index:${i}"/>`).join('')}
  </svg>
- ${rows.map(({id,name,start,venue},i)=>`<div class="slot ${start>16?'late':''}" style="--accent:${colors[id%colors.length]};--index:${i};--tick:${Math.min(98,(start-9)*10+5)}%">
- <button data-action="event${id}" class="block">
- <strong>${name}</strong><span class="place">${hour(start)} · ${venue}</span></button></div>`).join('')}</div></div>`
+ ${rows.map(({index,name,minute,time,venue},i)=>{
+  const position=pos(minute/60)
+  return `<div class="slot ${position>70?'late':''}" style="--accent:${colors[index%colors.length]};--index:${i};--tick:${position}%">
+  <button data-action="registered${index}" class="block" title="${escape(name)} · ${time} IST · ${escape(venue)}">
+  <strong>${escape(name)}</strong><span class="place">${time} · ${escape(venue)}</span></button></div>`
+ }).join('')}</div></div>`
 }
 
-export function mountSchedule(root,registered,events,initialDay,studentID){
- const rows=registered.map(id=>{
-  const [name,,time,venue]=events[id]
-  return {id,name,day:events[id][5],start:Number(time.split(':')[0])+Number(time.split(':')[1])/60,venue}
- }).sort((a,b)=>a.day-b.day||a.start-b.start)
+export function mountSchedule(root,rows,initialDay,studentID){
+ const days=new Map()
+ rows.forEach((event,index)=>{
+  if(!days.has(event.day))days.set(event.day,[])
+  days.get(event.day).push({...event,index})
+ })
  root.classList.add('program')
  root.innerHTML=`<div class="programHead"><h2>My schedule</h2>
- ${rows.length?'<button class="download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Download PDF</button>':''}</div>
- <p class="demoSummary">Demo · ${rows.length} registered events across ${new Set(rows.map(row=>row.day)).size} days</p>
- <div class="daySwitch" role="group" aria-label="Schedule day">
-  <button type="button">Day One</button><button type="button">Day Two</button>
- </div>
- <div class="dayContent" aria-live="polite"></div>`
+ <div class="row"><button class="link" data-action="refresh">Refresh</button>
+ ${rows.length?'<button class="download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Download PDF</button>':''}</div></div>
+ <p class="scheduleSummary">${summary(rows)} · All times in IST (UTC+05:30)</p>
+ ${rows.length?`<div class="daySwitch" role="group" aria-label="Schedule day">
+ ${[...days].map(([key,items])=>`<button data-day="${key}">${items[0].date}</button>`).join('')}
+ </div><div class="dayContent" aria-live="polite"></div>`:
+ '<div class="tile empty"><h3>No confirmed events yet</h3><p>Your schedule will update when your registration is confirmed.</p><button data-action="p1" class="btn red">Explore events →</button></div>'}`
+ if(!rows.length)return
  const tabs=root.querySelectorAll('.daySwitch button')
  function select(day){
-  const today=rows.filter(row=>row.day===day)
-  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(day===20+i)))
+  const today=days.get(day)
+  tabs.forEach(tab=>tab.setAttribute('aria-pressed',String(day===tab.dataset.day)))
   root.querySelector('.dayContent').innerHTML=`
-   <div class="dateLine">${signal}${day} Feb 2027<span>${today.length} registered ${today.length===1?'event':'events'}</span></div>
+   <div class="dateLine">${signal}${today[0].date}<span>${countLabel(today)}</span></div>
    ${today.length>pageSize?'<input type="search" aria-label="Find registered events" placeholder="Search events or venues">':''}
-   ${today.length?'<div class="results"></div>':'<div class="tile"><h3>No registrations for this day</h3><p>Register for an event to see its start time and venue here.</p><button data-action="p1" class="btn red">Explore events →</button></div>'}`
-  if(!today.length)return
+   <div class="results"></div>`
   const results=root.querySelector('.results')
   const search=root.querySelector('input[type=search]')
   function render(page=0){
@@ -47,7 +57,7 @@ export function mountSchedule(root,registered,events,initialDay,studentID){
    const matches=today.filter(row=>(row.name+' '+row.venue).toLowerCase().includes(query))
    const first=page*pageSize
    const visible=matches.slice(first,first+pageSize)
-   results.innerHTML=(visible.length?timeline(visible):'<p>No matching registrations.</p>')+
+   results.innerHTML=(visible.length?timeline(visible,today):'<p>No matching registrations.</p>')+
     (matches.length>pageSize?`<div class="pager"><button ${page===0?'disabled':''}>← Previous</button>
     <span>${first+1}–${first+visible.length} of ${matches.length}</span>
     <button ${first+visible.length===matches.length?'disabled':''}>Next →</button></div>`:'')
@@ -59,37 +69,51 @@ export function mountSchedule(root,registered,events,initialDay,studentID){
   if(search)search.oninput=()=>render()
   render()
  }
- tabs.forEach((tab,i)=>tab.onclick=()=>select(20+i))
- select(initialDay??rows[0]?.day??20)
+ tabs.forEach(tab=>tab.onclick=()=>select(tab.dataset.day))
+ const now=Date.now()
+ const upcoming=rows.find(row=>(row.end??row.start)>=now)
+ select(days.has(initialDay)?initialDay:upcoming?.day??rows[0].day)
+ root.querySelector('[aria-pressed=true]').scrollIntoView({inline:'nearest',block:'nearest'})
  const download=root.querySelector('.download')
- if(download)download.onclick=async()=>{
+ download.onclick=async()=>{
   download.disabled=true
   try{await exportSchedule(rows,studentID)}
-  catch(error){console.error(error);download.textContent='Retry PDF download'}
+  catch{download.textContent='Retry PDF download'}
   finally{download.disabled=false}
  }
 }
 
 async function exportSchedule(rows,studentID){
- const {PDFDocument,StandardFonts,rgb}=await import('pdf-lib')
+ const {PDFDocument}=await import('pdf-lib')
  const doc=await PDFDocument.create()
- const font=await doc.embedFont(StandardFonts.HelveticaBold)
+ // Use browser font fallback for multilingual names and venues.
+ const canvas=document.createElement('canvas')
+ canvas.width=1190
+ canvas.height=1684
+ const ctx=canvas.getContext('2d')
+ ctx.scale(2,2)
+ function line(text,y,size,color='#fff5d9',x=40){
+  ctx.fillStyle=color
+  ctx.font='bold '+size+'px sans-serif'
+  ctx.fillText(text,x,y,595-2*x)
+ }
  for(let offset=0;offset<rows.length;offset+=pageSize){
- const page=doc.addPage([595,842])
- const gold=rgb(1,.88,.4),paper=rgb(1,.96,.85)
- function line(text,x,y,size,color=paper){page.drawText(text,{font,x,y,size,color})}
- page.drawRectangle({width:595,height:842,color:rgb(.08,.05,.06)})
- line('UDHAYAM   /   MY SCHEDULE',40,765,26,gold)
- line('20-21 FEB 2027    /    KIT, COIMBATORE',40,725,13)
- line(studentID+'    /    DEMO    /    '+rows.length+' EVENTS ACROSS 2 DAYS',40,701,11)
- rows.slice(offset,offset+pageSize).forEach(({name,start,venue,day},i)=>{
-  const y=650-i*76
-  page.drawRectangle({x:40,y:y-16,width:515,height:58,color:rgb(.18,.09,.11)})
-  line(day+' FEB',56,y+12,13,gold)
-  line(hour(start),56,y-5,12,paper)
-  line(name,156,y+12,17)
-  line(venue,156,y-5,11)
- })
+  const page=doc.addPage([595,842])
+  ctx.fillStyle='#140c0f'
+  ctx.fillRect(0,0,595,842)
+  line('UDHAYAM   /   MY SCHEDULE',65,26,'#ffe166')
+  line(studentID+'    /    '+summary(rows),98,13)
+  line('All times in IST (UTC+05:30)',120,12)
+  rows.slice(offset,offset+pageSize).forEach(({name,time,venue,date},i)=>{
+   const y=152+i*80
+   ctx.fillStyle='#30181d'
+   ctx.fillRect(40,y,515,72)
+   line(date+'    /    '+time+' IST',y+19,12,'#ffe166',56)
+   line(name,y+41,16,'#fff5d9',56)
+   line(venue,y+60,12,'#fff5d9',56)
+  })
+  line('Page '+(1+offset/pageSize)+' of '+Math.ceil(rows.length/pageSize),812,11)
+  page.drawImage(await doc.embedPng(canvas.toDataURL()),{width:595,height:842,x:0,y:0})
  }
  const url=URL.createObjectURL(new Blob([await doc.save()],{type:'application/pdf'}))
  const link=document.createElement('a')

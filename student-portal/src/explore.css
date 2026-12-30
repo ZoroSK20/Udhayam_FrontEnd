@@ -60,3 +60,9 @@ dialog[open] article{animation:land .24s ease-out}
 .listing strong{font-size:30px}
 .listing .art{width:32%}
 }
+.poster strong,.listing h2,.poster em{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.poster div{margin-top:auto}
+.listing input[type=search]{max-width:480px;margin:0 auto 28px;scroll-margin-top:24px}
+.listing .pager{max-width:790px;margin:24px auto 0}
+.listing .pager span{font-size:13px}
+.festival h2 b{max-width:100%}

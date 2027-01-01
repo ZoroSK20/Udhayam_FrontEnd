@@ -1,5 +1,5 @@
 ---
-const point=(r:number,n:number)=>[r*Math.cos(n*Math.PI/14),r*Math.sin(n*Math.PI/14)].join(' ')
+const point=(r:number,n:number)=>[r*Math.cos(n*Math.PI/14),r*Math.sin(n*Math.PI/14)].map(value=>Math.round(value*10)/10).join(' ')
 const rings=Array.from({length:9},(_,i)=>{
  const r=54*(1.38**i)
  return 'M'+point(r,0)+Array.from({length:7},(_,j)=>' Q'+point(r*.91,j+.5)+' '+point(r,j+1)).join('')

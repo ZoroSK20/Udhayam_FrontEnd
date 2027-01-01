@@ -22,7 +22,6 @@
 .profilePanel h1{text-align:center;font-size:clamp(32px,3.5vw,50px);margin:0 0 16px}
 .identity{display:flex;align-items:center;gap:14px;border:1.5px solid #e8dcce;border-radius:12px;padding:12px 18px;background:#100b0bd9}
 .identity>svg{width:55px;height:32px;padding-right:17px;border-right:1px solid #ad9692}
-.portrait{border-radius:50%;display:grid;place-items:center;width:48px;height:48px;background:linear-gradient(140deg,#e51a30,#6e0010);border:1px solid #ed7777;font:22px Anton}
 .identity strong{display:block;font-size:19px}
 .identity div span{font-size:14px;color:#e9dcda}
 .hint{font-size:13px;line-height:1.35;color:#ffdb98;margin:8px 0 16px}
@@ -65,7 +64,6 @@
 .identity>svg{width:23px;border:none;padding:0}
 .identity strong{font-size:16px}
 .identity div span{font-size:12px}
-.portrait{display:none}
 .profilePanel h1{font-size:clamp(25px,7.4vw,36px)}
 .studentFields .consent label,.consent button{font-size:13px}
 }

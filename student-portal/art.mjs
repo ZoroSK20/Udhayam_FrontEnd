@@ -2,16 +2,16 @@ import {writeFileSync} from 'node:fs'
 let seed=89
 const rand=()=> (seed=seed*16807%2147483647)/2147483647
 function city(y,color){
- let s=''
+ let s='',windows=''
  for(let x=-20;x<1680;){
  let w=24+rand()*90,h=y-rand()*125
  s+='<path fill="'+color+'" d="M'+x+' '+h+'h'+(w+1)+'V1000H'+x+'Z m12 1v-10h22v10"/>'
  if(rand()<.36)s+='<path stroke="'+color+'" stroke-width="3" d="M'+(x+14)+' '+h+'v-57m-9 12h18m-15 5h12"/>'
  if(rand()<.14)s+='<path fill="'+color+'" d="M'+(x+7)+' '+h+'v-44l16 -8 16 8v31H'+(x+7)+'Z"/>'
- for(let i=6;i<w-4;i+=10)for(let j=h+8;j<900;j+=16)if(rand()<.21)s+='<rect x="'+(x+i)+'" y="'+j+'" width="4" height="7" fill="#f73725" opacity=".48"/>'
+ for(let i=6;i<w-4;i+=10)for(let j=h+8;j<900;j+=16)if(rand()<.21)windows+='M'+(x+i)+' '+j+'h4v7h-4Z'
  x+=w
  }
- return s
+ return s+'<path fill="#f73725" opacity=".48" d="'+windows+'"/>'
 }
 let web='',rays=''
 for(let i=0;i<16;i++){
@@ -34,6 +34,4 @@ writeFileSync('public/sky.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox=
 <use href="#web" transform="translate(-15 -20) scale(.47)" opacity=".45"/>
 <use href="#web" transform="translate(1615 -20) scale(-.47 .47)" opacity=".45"/>
 ${city(799,'#830614')}${city(866,'#39040c')}${city(906,'#060305')}
-</svg>`)
-import {readFileSync} from 'node:fs'
-writeFileSync('public/banner.svg',readFileSync('public/sky.svg','utf8').replace('<svg ','<svg preserveAspectRatio="none" '))
+</svg>`.replace(/\d+\.\d{3,}/g,value=>String(Math.round(Number(value)*10)/10)))

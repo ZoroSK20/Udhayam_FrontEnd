@@ -1,3 +1,9 @@
+---
+import {getImage} from 'astro:assets'
+import left from './assets/passes/left.png'
+import right from './assets/passes/right.png'
+const [red,white]=await Promise.all([left,right].map(src=>getImage({src,format:'webp',quality:82})))
+---
 <svg class="mast" viewBox="0 0 1400 208" role="img" aria-label="2K27">
  <defs>
   <clipPath id="redHand">
@@ -26,8 +32,8 @@
   </g>
   <mask id="yearMask"><use href="#yearGlyphs" fill="white"/></mask>
  </defs>
- <g transform="translate(30 4)"><image class="reach" href="/passes/left.png" width="446" height="200" clip-path="url(#redHand)" mask="url(#fadeL)"/></g>
- <g transform="translate(926 0)"><image class="reach right" href="/passes/right.png" width="432" height="198" clip-path="url(#whiteHand)" mask="url(#fadeR)"/></g>
+ <g transform="translate(30 4)"><image class="reach" href={red.src} width="446" height="200" clip-path="url(#redHand)" mask="url(#fadeL)"/></g>
+ <g transform="translate(926 0)"><image class="reach right" href={white.src} width="432" height="198" clip-path="url(#whiteHand)" mask="url(#fadeR)"/></g>
  <g transform="translate(700 97) rotate(-5) skewX(-12) translate(-189 -54)">
   <g class="year">
    <use href="#yearGlyphs" y="11" fill="#9d0415" stroke="#ec142d" stroke-width="5"/>

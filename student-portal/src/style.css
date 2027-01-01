@@ -1,3 +1,11 @@
+@font-face{
+ font-family:Anton;font-weight:400;font-style:normal;font-display:swap;
+ src:url('@fontsource/anton/files/anton-latin-400-normal.woff2') format('woff2')
+}
+@font-face{
+ font-family:'Space Grotesk Variable';font-weight:300 700;font-style:normal;font-display:swap;
+ src:url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2')
+}
 *{box-sizing:border-box}
 :root{
  --ink:#090809;--paper:#f7f0df;--soft:#e8dede;--gold:#ffe23e;
@@ -13,7 +21,7 @@ p{color:var(--soft);line-height:1.55;margin:12px 0 22px}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;font-weight:700;background:none;border:none;padding:0;transition:background-color .2s,color .2s,box-shadow .2s,transform .2s}
 :focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-header,footer,.row,.stub,.stat,.eventRow,.passbody{display:flex;justify-content:space-between;align-items:center;gap:14px}
+header,footer,.row,.stub,.stat,.eventRow{display:flex;justify-content:space-between;align-items:center;gap:14px}
 header,footer,nav{background:#080708fa}
 header{padding:16px 32px;border-bottom:1px solid #44322e}
 .brand{width:164px;display:block;height:auto}
@@ -35,8 +43,6 @@ h1 span,.tile small,dialog small,.stat svg{color:var(--coral)}
 .btn,input,select,.explore{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;color:var(--ink);background:var(--paper);border:1px solid transparent;border-radius:9px;min-height:50px;padding:12px}
 .btn.red{background:var(--red);color:white}.btn.red:hover{background:#e02231}.explore{background:var(--gold)}
 .btn:hover,.explore:hover{background:#ffe09a;transform:translateY(-2px)}
-.or{display:flex;align-items:center;gap:15px;margin:18px 0;font-size:11px}
-.or:before,.or:after{content:'';height:1px;background:#776158;flex:1}
 .stub{border-top:1px dashed #ac8a72;padding:19px 9%;text-align:left;color:var(--gold)}
 .bar{width:42%;height:30px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 7px,currentColor 7px 11px,transparent 11px 13px,currentColor 13px 14px,transparent 14px 15px)}
 dialog{width:min(454px,92%);padding:34px}
@@ -53,21 +59,11 @@ nav button:is(:hover,:focus-visible) svg{transform:translateX(3px)}
 .workspace>.row{margin-bottom:24px}
 .account{font-size:14px;max-width:45%;text-align:right;overflow-wrap:anywhere}
 .home{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-.ticket,.hero,.stat,.agenda,.tile{border:1px solid var(--line);border-radius:9px;box-shadow:4px 5px #050405;background:var(--panel)}
-.ticket{display:flex;isolation:isolate;position:relative;overflow:hidden;color:var(--ink);border:2px solid #070608;background:radial-gradient(#57200512 .8px,transparent 1px) 0 0/4px 4px,var(--paper);box-shadow:5px 5px #cf1726}
-.ticket:before{content:'';position:absolute;inset:0;z-index:-1;background:url(/engraving.svg) 40% center/360px 360px no-repeat;filter:brightness(.25) sepia(1);opacity:.22;mask-image:linear-gradient(90deg,transparent 18%,black 40%,transparent 69%)}
-.passbody{flex:1;padding:22px 34px}
+.hero,.stat,.agenda,.tile{border:1px solid var(--line);border-radius:9px;box-shadow:4px 5px #050405;background:var(--panel)}
 .passcopy small{color:var(--gold)}.link{color:var(--gold)}
 .passcopy h3{font-size:36px;margin:7px 0}
 .passcopy div{font-size:14px;letter-spacing:2px;font-weight:bold}
-.ticket .link{border:2px solid var(--ink);padding:11px 18px;border-radius:3px;background:var(--red);color:white;box-shadow:3px 3px var(--ink)}
-.ticket .link:hover{background:var(--gold);color:var(--ink);text-decoration:none}
-.scan{display:grid;place-items:center;position:relative;padding:16px 34px;border-left:2px dashed #130e0f88;background:#120c0c0a}
-.scan:before,.scan:after{content:'';background:var(--ink);width:22px;height:22px;border-radius:50%;position:absolute;left:-13px;top:-13px;border:1px solid #100809}
-.scan:after{top:auto;bottom:-13px}
 canvas{display:block;max-width:100%;margin:auto;border-radius:6px;height:auto!important;image-rendering:pixelated}
-.scan canvas{width:116px!important}
-.tile canvas{width:210px!important;margin:16px auto 28px}
 .hero{isolation:isolate;position:relative;overflow:hidden;padding:32px 4% 36px;background:#150509;border-color:#ae2630}
 .hero::before,.hero::after{content:'';position:absolute;inset:0;z-index:-1}
 .hero::before{background:url(/welcome.svg?v=2) right bottom/auto 100% no-repeat;}
@@ -117,11 +113,7 @@ header{padding:14px 4%}.brand{width:122px}.help,.menu{font-size:12px;padding:9px
 .inner{padding:30px 7%}.stub{padding:16px 8%}
 .workspace{padding:22px 4%}.workspace h2{font-size:26px}
 .account{font-size:11px}
-.passbody{flex-direction:column;align-items:start;justify-content:center;gap:10px;padding:16px}
 .passcopy h3{font-size:25px}.passcopy div,.passcopy small{font-size:11px;letter-spacing:1px}
-.ticket:before{background-position:center;background-size:240px;opacity:.24}
-.scan{padding:12px}.scan canvas{width:clamp(88px,27vw,116px)!important}
-.ticket .link{font-size:13px;padding:7px 10px}
 .hero{padding:20px 16px 26px}.hero h2{font-size:34px}.hero small{font-size:10px;letter-spacing:.6px;text-shadow:1px 1px 3px black}
 .hero::before{background-size:auto 72%;background-position:right -48px bottom}
 .hero::after{background:linear-gradient(180deg,#190509 24%,transparent 50%),linear-gradient(90deg,#170509 4%,#200609ce 39%,transparent 78%)}
@@ -142,23 +134,34 @@ nav button{font-size:13px;padding:10px 5px;gap:7px}
 .tile .btn,.login .btn{box-shadow:3px 4px #050405}
 .tile .btn:active,.login .btn:active{box-shadow:0 1px #050405;transform:translate(2px,2px)}
 .browsing main{background:radial-gradient(#08030525 1px,transparent 1px) 0 0/6px 6px,linear-gradient(180deg,#120406aa,#ad101ddb 45%,#5d060ed9)}
-.ticket .link:focus-visible{outline-color:#111}
 @media(prefers-reduced-motion:no-preference){
 .grid .tile{animation:deal .45s cubic-bezier(.18,.78,.25,1) backwards}
 .grid .tile:nth-child(2){animation-delay:75ms}
 .grid .tile:nth-child(3){animation-delay:150ms}
-.ticket .scan{animation:stub .5s .15s ease-out backwards}
 }
 @keyframes deal{from{opacity:0;transform:translate(10px,14px) rotate(1.8deg)}}
-@keyframes stub{from{opacity:0;transform:translateX(26px)}}
 
-/* The studio ticket measures 154.214 × 66.675 mm. The QR aperture is 21.9 mm square. */
+/* All three tickets use the same 560 × 192 layout. The stub centre is (481, 96). */
 .tier-black{--stock:#0c0b0b;--type:#fff}
 .tier-red{--stock:#9e0010;--type:#fff}
 .tier-white{--stock:#f5f4f3;--type:#170808}
-.admission{display:block;position:relative;width:100%}
-.admission img{display:block;width:100%;height:auto}
-.admission .ticketQR{position:absolute;left:78.806%;top:35.013%;width:14.201%!important;height:auto!important;background:#fff;border-radius:0;margin:0;image-rendering:auto}
+.admission{display:block;position:relative;width:100%;max-width:560px;margin:auto}
+.admission img{display:block;width:100%;height:auto;mask:url(/passes/edge.svg) center/100% 100% no-repeat}
+.admission .qrSlot{
+ position:absolute;left:calc(100% * 431 / 560);top:calc(100% * 46 / 192);
+ width:calc(100% * 100 / 560);aspect-ratio:1;display:block;
+}
+.qrSlot:empty{
+ border:1px dashed #ecc882aa;border-radius:5%;background:#170e0ad9;
+ box-shadow:0 0 0 2px #20140b66;
+}
+.silver .qrSlot:empty{background:#ebe9e8e8;border-color:#7d5956;box-shadow:0 0 0 2px #eeecec66}
+.qrSlot .ticketQR{display:block;width:100%!important;height:100%!important;background:#fff;border-radius:0;margin:0}
+dialog .ticketQR{width:min(100%,330px)!important;aspect-ratio:1;border-radius:2px}
+dialog:has(.passPreview){width:min(630px,94%);padding:clamp(16px,4vw,34px)}
+dialog:has(.passPreview) p{margin:18px 0 0;font-size:14px}
+.passPreview{margin-top:22px}
+.qrStatus{display:block;margin-top:8px;font-size:14px;font-weight:700}
 .zoomHint{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
 .wallet{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(180px,1fr);align-items:center;gap:5%;border:1px solid #654649;border-radius:12px;padding:18px 4%;background:var(--stock);color:var(--type);box-shadow:0 5px 14px #0005}
 .wallet.tier-white{border-color:#fff}
@@ -168,7 +171,7 @@ nav button{font-size:13px;padding:10px 5px;gap:7px}
 .wallet.tier-red{border-color:#db4444}.wallet.tier-red small{color:var(--paper)}
 .wallet.tier-red .btn{background:#13090b;color:var(--paper);box-shadow:3px 3px #75020b}
 .wallet.tier-red .btn:hover{background:var(--gold);color:var(--ink)}
-.enlarge{width:100%;max-width:590px;margin:auto;filter:drop-shadow(4px 5px 4px #0006);cursor:zoom-in}
+.enlarge{width:100%;max-width:560px;margin:auto;filter:drop-shadow(4px 5px 4px #0006);cursor:zoom-in}
 .enlarge:hover{transform:translateY(-3px)}
 .wallet .passcopy .btn{width:fit-content;margin-top:16px;padding:10px 22px;min-height:40px}
 .passPage{display:block}
@@ -176,8 +179,6 @@ nav button{font-size:13px;padding:10px 5px;gap:7px}
 .passPage .tile{padding:16px}
 .passPage .tile h3{margin:20px 0 0}
 .passPage .tile strong{margin-top:auto;color:var(--gold);padding-block:12px}
-.passOption{display:grid;grid-template-columns:54% 1fr;align-items:center;gap:12px;width:100%;margin:14px 0;padding:9px;border:1px solid var(--line);border-radius:8px}
-.passOption:hover{border-color:var(--gold)}
 dialog canvas{background:white}
 .regTabs{display:flex;gap:14px;margin-bottom:24px;border-bottom:1px solid var(--line)}
 .regTabs button{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:3px solid transparent}
@@ -190,7 +191,7 @@ dialog canvas{background:white}
 @media(max-width:650px){
 .wallet{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
 .wallet .passcopy{display:grid;grid-template-columns:1fr auto;align-items:center}
-.wallet .passcopy .btn{grid-area:1/2/4/3;margin:0;font-size:13px;padding:8px}
+.wallet .passcopy .btn{grid-area:1/2/5/3;margin:0;font-size:13px;padding:8px}
 .regTabs button{font-size:14px;padding:10px 6px}
 }
 .passPage .tile{color:#fff7e7;background:#191517;border-color:#806268}

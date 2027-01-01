@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -180 360 360">
-<style>@media(prefers-reduced-motion:no-preference){.spin{animation:turn 65s linear infinite}.reverse{animation-direction:reverse;animation-duration:90s}}@keyframes turn{to{transform:rotate(360deg)}}</style>
-<defs>
-<ellipse id="petal" rx="40" ry="176" fill="none" stroke="#ffc478" stroke-width="1"/>
-<g id="fan"><use href="#petal"/><use href="#petal" transform="rotate(5)"/><use href="#petal" transform="rotate(10)"/><use href="#petal" transform="rotate(15)"/><use href="#petal" transform="rotate(20)"/><use href="#petal" transform="rotate(25)"/></g>
-<g id="seal"><use href="#fan"/><use href="#fan" transform="rotate(30)"/><use href="#fan" transform="rotate(60)"/><use href="#fan" transform="rotate(90)"/><use href="#fan" transform="rotate(120)"/><use href="#fan" transform="rotate(150)"/></g>
-</defs>
-<use href="#seal" class="spin"/><g transform="scale(.77)"><use href="#seal" class="spin reverse"/></g>
-</svg>

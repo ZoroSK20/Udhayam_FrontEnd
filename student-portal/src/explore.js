@@ -31,15 +31,17 @@ export function explore(category,events){
  <input type="search" placeholder="${placeholder}" aria-label="${placeholder}">
  <section aria-live="polite"></section></div>`
 }
-export function updateBookingActions(root,events,statusOf){
+export function updateBookingActions(root,events,statusOf,rooms=[]){
  for(const card of root.querySelectorAll('.localCard')){
-  const {state,match}=statusOf(events[Number(card.dataset.index)])
+  const event=events[Number(card.dataset.index)]
+  const room=rooms.find(r=>String(r.eventId)===event.id)
+  const {state,match}=statusOf(event)
   const control=card.querySelector('[data-action^="enrol"]')
   control.disabled=state==='conflict'
-  control.textContent=state==='registered'?'View schedule':state==='conflict'?'Time conflict':'Register →'
+  control.textContent=state==='registered'?'View schedule':state==='conflict'?'Time conflict':room?'View team':'Register →'
   card.dataset.status=state
   card.querySelector('.bookingNote').textContent=state==='conflict'?
-   'Already booked · '+match.name+' ('+match.category+')':state==='registered'?'✓ Registered':''
+   'Already booked · '+match.name+' ('+match.category+')':state==='registered'?'✓ Registered':teamLabel(room)
  }
 }
 
@@ -62,20 +64,24 @@ function localCards(items){
   </article>`).join('')
 }
 
-export function mountListing(root,category,events,statusOf,pending){
+function teamLabel(room){
+ if(!room)return ''
+ return room.role==='pending'?'Join requested':room.status==='completed'?'Team finalized':'Team forming'
+}
+export function mountListing(root,category,events,statusOf,pending,rooms=[]){
  const pageSize=12
  const search=root.querySelector('input[type=search]')
  const results=root.querySelector('section')
  const items=events.map((e,i)=>({e,i})).filter(({e})=>e.category===category).sort((a,b)=>a.e.start-b.e.start)
  function render(page=0){
   const query=search.value.trim().toLowerCase()
-  const matches=items.filter(({e})=>(e.name+' '+(e.department||e.venue)).toLowerCase().includes(query))
+  const matches=items.filter(({e})=>(e.name+' '+(e.department||'')+' '+e.venue).toLowerCase().includes(query))
   const offset=page*pageSize
   const visible=matches.slice(offset,offset+pageSize)
   const local=Boolean(visible[0]?.e.rules)
   const cards=local?localCards(visible):visible.map(({e,i})=>{
    const {state}=statusOf(e)
-   const label=state==='registered'?'Registered ✓':pending.has(e.id)?'Pending':state==='conflict'?'Time conflict':availability(e)
+   const label=state==='registered'?'Registered ✓':pending.has(e.id)?'Pending':state==='conflict'?'Time conflict':teamLabel(rooms.find(r=>String(r.eventId)===e.id))||availability(e)
    return `<button class="poster" style="--i:${i%2}" data-action="event${i}">
     <small>${e.team?'Team':'Individual'} · ${label}</small>
     ${art(Math.max(0,themes.indexOf(category)))}<strong>${escape(e.name)}</strong>
@@ -86,7 +92,7 @@ export function mountListing(root,category,events,statusOf,pending){
    ${matches.length>pageSize?`<div class="pager"><button ${page===0?'disabled':''}>← Previous</button>
    <span>${offset+1}–${offset+visible.length} of ${matches.length}</span>
    <button ${offset+visible.length===matches.length?'disabled':''}>Next →</button></div>`:''}`:'<p>No matching events.</p>'
-  if(local)updateBookingActions(results,events,statusOf)
+  if(local)updateBookingActions(results,events,statusOf,rooms)
   results.querySelectorAll('.pager button').forEach((btn,i)=>btn.onclick=()=>{
    render(page+(i?1:-1))
    search.scrollIntoView({block:'start'})

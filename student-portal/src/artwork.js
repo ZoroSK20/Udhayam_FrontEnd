@@ -12,17 +12,34 @@ export function icon(i){
  'M11 3H4v18h7M9 12h13l-5-5m5 5-5 5']
  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="${paths[i]}"/></svg>`
 }
-// The API identifies tiers by colour. The artwork and printed names follow the studio PDF.
+// Keep the existing API colour keys, and also accept the PDF's printed tier names.
 const designs=new Map([
- ['white',{name:'General Pass',file:'general'}],
- ['red',{name:'Premium Pass',file:'premium'}],
- ['black',{name:'VIP Pass',file:'vip'}]
+ ['red',{name:'Heroic Pass',file:'heroic'}],
+ ['black',{name:'Gold Pass',file:'gold'}],
+ ['white',{name:'Silver Pass',file:'silver'}]
 ])
-export const passName=tier=>designs.get(tier)?.name
-export function artwork(tier,active=false){
- const {file,name}=designs.get(tier)
- return `<span class="admission">
- <img width="1749" height="756" src="/passes/${file}.png" alt="Udhayam 2027 · ${name}">
- ${active?'<canvas class="ticketQR" aria-label="Pass QR code"></canvas>':''}
+export const passTiers=[...designs.keys()]
+export function passTier(value){
+ const key=typeof value==='string'?value.trim().toLowerCase():''
+ const tier=passTiers.find(t=>t===key||designs.get(t).file===key)
+ if(!tier)throw Error('Unknown pass tier')
+ return tier
+}
+export const passName=tier=>designs.get(passTier(tier)).name
+
+// Only the authenticated account can supply an admission code. Offers are artwork only.
+export function accountPass(pass){
+ if(pass==null)return null
+ const tier=passTier(pass.tier)
+ if(pass.status!==undefined&&!['active','pending'].includes(pass.status))return null
+ const issued=pass.status!=='pending'&&typeof pass.qrPayload==='string'&&pass.qrPayload.trim().length>0
+ return {tier,qrPayload:issued?pass.qrPayload:null,upgradePending:pass.upgradePending===true}
+}
+
+export function artwork(tier,src,issued=false){
+ const {file,name}=designs.get(passTier(tier))
+ return `<span class="admission ${file}">
+ <img width="560" height="192" decoding="async" src="${src.replaceAll('&','&amp;').replaceAll('"','&quot;')}" alt="Udhayam 2027 · ${name}">
+ <span class="qrSlot">${issued?'<canvas class="ticketQR" role="img" aria-label="Pass QR code"></canvas>':''}</span>
  </span>`
 }

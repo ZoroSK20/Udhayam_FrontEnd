@@ -1,0 +1,48 @@
+.upgradeLink{
+ display:inline-flex;align-items:center;padding:12px 0 4px;font-size:14px;
+ text-decoration:underline;text-underline-offset:4px;
+}
+.upgradeLink:hover{transform:translateY(-1px)}
+.demoPassNote,.passInfo{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:6px 16px;margin:12px 0 0;color:#ead2ce;font-size:14px;
+}
+.demoPassNote .link,.passInfo .link{padding:8px 0}
+.upgradeSection{margin-top:26px;container-type:inline-size}
+.upgradeSection>h3{margin:0 0 16px;scroll-margin-top:20px}
+.upgradeSection>.grid{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.passPage .upgradeCard{padding:clamp(16px,2vw,24px);background:linear-gradient(140deg,#24181c,#130e10);border-color:#64474b}
+.passPage .upgradeCard .admission,.passPage .upgradeCard .enlarge{margin-block:0}
+.passPage .upgradeCard p{margin:0 0 16px;font-size:14px}
+.upgradeDetails{display:flex;flex-direction:column;flex:1;min-width:0}
+@container(min-width:680px){
+ .passPage .upgradeCard:only-child{
+  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);
+  align-items:center;gap:5%;padding:18px 4%;
+ }
+ .passPage .upgradeCard:only-child h3{margin-top:0}
+}
+.upgradeCost,.tierChange,.reviewActions{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.upgradeCost{margin-top:auto;padding:15px 0;border-top:1px dashed #ffe0b33d;font-size:14px;color:#efd9d2}
+.upgradeCost b{font-size:18px;color:#ffda81;text-align:right;font-variant-numeric:tabular-nums}
+.passPage .upgradeCard .btn{margin-block:0;min-height:44px}
+.upgradeCard .btn span[aria-hidden]{transition:transform .2s}
+.upgradeCard .btn:hover span[aria-hidden]{transform:translate(2px,-2px)}
+dialog:has(.upgradeReview){width:min(490px,94%);padding:clamp(18px,4vw,30px)}
+.upgradeReview{margin-top:20px}
+.tierChange{justify-content:flex-start;margin:20px 0 12px}
+.tierChange b{color:#ffda81}
+.upgradeReview p{margin:0 0 20px;font-size:14px}
+.reviewActions .btn,.cancelUpgrade{min-height:44px;margin:0;padding:10px 14px;border-radius:6px}
+.cancelUpgrade{border:1px solid #926f6f}
+.cancelUpgrade:hover{background:#ffffff14}
+@media(max-width:650px){
+ .wallet .passcopy .upgradeLink{grid-column:1/-1;padding:10px 0 3px;justify-self:start}
+ .demoPassNote,.passInfo{font-size:13px}
+}
+@media(max-width:430px){
+ .tierChange,.reviewActions,.upgradeCost{font-size:14px;gap:8px}
+ .upgradeCost b{font-size:16px}
+ .reviewActions{flex-direction:column-reverse}
+ .cancelUpgrade{width:100%}
+}

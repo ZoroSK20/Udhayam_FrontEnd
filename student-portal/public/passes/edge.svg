@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 192" preserveAspectRatio="none">
+  <!-- Cutouts around the original ticket, including the two folds at the stub. -->
+  <path fill="white" d="M11 0H387C389 18 417 18 419 0H549Q549 11 560 11
+    V21a10 9 0 0 0 0 18v9a10 9 0 0 0 0 18v9a10 9 0 0 0 0 18
+    v8a10 9 0 0 0 0 18v9a10 9 0 0 0 0 18v9a10 9 0 0 0 0 18
+    V181Q549 181 549 192H419C417 174 389 174 387 192H11Q11 181 0 181
+    V173a10 9 0 0 0 0-18v-9a10 9 0 0 0 0-18v-9a10 9 0 0 0 0-18
+    v-8a10 9 0 0 0 0-18v-9a10 9 0 0 0 0-18v-9a10 9 0 0 0 0-18
+    V11Q11 11 11 0Z"/>
+</svg>

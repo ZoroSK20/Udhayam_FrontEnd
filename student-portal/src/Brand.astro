@@ -1,3 +1,10 @@
+---
+import {getImage} from 'astro:assets'
+import original from './assets/udhayam.png'
+
+// The wordmark is displayed at up to 164 CSS pixels. Keep 3x detail for high-DPI screens.
+const logo=await getImage({src:original,width:492,format:'webp',quality:86})
+---
 <!-- Outline follows the original artwork, including the counter in the D. -->
 <svg class="brand" role="img" aria-label="Udhayam" viewBox="0 110 2172 530">
  <defs>
@@ -14,5 +21,5 @@
    "/>
   </clipPath>
  </defs>
- <image filter="url(#matte)" href="/udhayam.png" width="2172" height="724" clip-path="url(#lettering)"/>
+ <image filter="url(#matte)" href={logo.src} width="2172" height="724" clip-path="url(#lettering)"/>
 </svg>

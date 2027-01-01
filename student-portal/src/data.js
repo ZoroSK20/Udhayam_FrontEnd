@@ -32,7 +32,11 @@ export function normalizeEvent(raw){
  if(!Number.isSafeInteger(fee)||fee<0)throw Error('Invalid fee')
  return {id:idOf(raw.id),name:required(raw.name),category:required(raw.category),venue:required(raw.venue),
   description:String(raw.description??''),team:raw.team===true,open:raw.registrationOpen===true,
-  requiresPass:raw.requiresPass===true,remaining:seats,fee,start,end,day,date:dateFormat.format(start),
+  department:String(raw.department??''),format:String(raw.format??''),
+  paymentMode:String(raw.paymentMode??'INDIVIDUAL').toUpperCase(),
+  minTeamMembers:raw.minTeamMembers,maxTeamMembers:raw.maxTeamMembers,
+  eventPasses:(raw.eventPasses??[]).map(p=>idOf(p?.passId??p?.id??p)),
+  deleted:raw.deleted===true||Boolean(raw.deletedAt),requiresPass:raw.requiresPass===true,remaining:seats,fee,start,end,day,date:dateFormat.format(start),
   minute:h*60+m,time:clock+finish}
 }
 export function catalog(data){

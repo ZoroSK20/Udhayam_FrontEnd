@@ -1,0 +1,69 @@
+.teams{display:grid;gap:18px;min-width:0}
+.roomsToolbar,.roomHead,.roomCard li,.inviteBar,.roomActions,.demoUsers,.requestTools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.roomsToolbar,.roomHead{justify-content:space-between}
+.roomsToolbar h3,.roomCard p,.emptyRooms h3{margin:0}
+.demoUsers,.roomCard,.emptyRooms{border:1px solid #64404a;border-radius:12px;background:var(--panel);padding:clamp(17px,2.1vw,28px);overflow-wrap:anywhere;min-width:0}
+.demoUsers{background:#27161a;padding:14px 20px;font-size:14px}
+.demoUsers label{font-weight:700;color:var(--gold)}
+.demoUsers select{margin:5px 0 0;min-height:38px;padding:8px;font-weight:600}
+.demoUsers span{flex:1 1 210px;line-height:1.5;color:#f2dcd6}
+.roomList{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.emptyRooms{text-align:center;padding:40px 16px;border-style:dashed}
+.emptyRooms p{margin-bottom:0}
+.roomCard{background:linear-gradient(125deg,#35111a 0%,#181316 44%,#130f12);box-shadow:3px 4px #080608}
+.roomHead{border-bottom:1px solid #5b3e46;padding-bottom:18px;flex-wrap:nowrap}
+.roomHead>div:first-child{min-width:0}
+.roomHead small,.roomCard h4,.inviteBar small{color:#ffaba7}
+.roomHead h3{font-size:clamp(26px,4vw,40px);margin:6px 0}
+.roomHead b,.roomCard .inviteBar strong{color:var(--gold)}
+.roomHead p,.roomCard>p{margin-top:10px;font-size:14px}
+.seatMeter{position:relative;width:90px;flex:none;text-align:center;font-weight:700;font-size:17px}
+.seatMeter svg{width:100%;display:block;transform:rotate(-90deg);fill:none;stroke:#53313b;stroke-width:5}
+.seatMeter circle+circle{stroke:var(--gold);stroke-linecap:round}
+.seatMeter div{position:absolute;inset:0;display:grid;align-content:center}
+.seatMeter small{display:block;font-size:9px;letter-spacing:1px;color:var(--soft)}
+.inviteBar{margin-top:18px;background:#0e0a0c;border:1px dashed #8e625a;padding:14px;border-radius:8px;font-size:13px}
+.inviteBar>div{margin-right:auto}
+.inviteBar strong{display:block;font-size:19px;letter-spacing:.07em}
+.roomCard h4{font-size:14px;margin:22px 0 4px}
+.roomCard ul{padding:0;margin:0;list-style:none}
+.roomCard li{padding:14px 0;border-bottom:1px solid #4b3338;font-size:14px}
+.personInfo{flex:1 1 225px;min-width:0}
+.personInfo b{font-size:16px}
+.personInfo span{color:var(--gold);font-size:12px;margin-left:4px}
+.personInfo div{color:#dfcfd3;font-size:13px;margin-top:4px}
+.verifiedSeat{color:#8ce5b3;font-weight:700}
+.roomWarn,.roomCard .roomWarn{color:#ffaca5}
+.mini,.teamChoices .btn.outline,.removeRoom{border:1px solid #986970;border-radius:6px;color:var(--paper);padding:10px 14px;text-decoration:none;font-weight:700;background:#23181d;font-size:14px;min-height:40px}
+.mini:hover,.teamChoices .btn.outline:hover{background:#49272d}
+.requestTools{gap:8px}
+.mini.approve,.mini.approve:hover{background:var(--gold);color:var(--ink)}
+.roomActions:not(:empty){margin-top:17px}
+.roomActions .btn{width:auto;min-height:42px;padding:10px 20px}
+.roomCard button:disabled{cursor:not-allowed;opacity:.5;transform:none}
+.removeRoom{color:#ffaba7;border:0;margin-left:auto;background:transparent}
+.removeRoom:hover{background:#550b1d}
+.teams .teamExplore{width:min(100%,300px);justify-self:start}
+.teamChoices{padding-top:12px;border-top:1px solid #73404a}
+.teamChoices p{font-size:14px;margin-bottom:14px}
+.roomEntry{text-align:center;display:grid;justify-items:center;gap:10px;padding:18px;border:1px dashed #88555d;border-radius:8px;margin-top:12px}
+.roomEntry strong{font-size:20px;color:var(--gold);letter-spacing:.07em}
+.roomEntry canvas{width:min(100%,240px)!important}
+.teamRegistration .roster [hidden]{display:none}
+.teamRegistration .roomWarn:empty{display:none}
+.roomEntry+button{margin-top:18px}
+@media(max-width:600px){
+ .roomCard li,.roomActions,.inviteBar,.roomHead{gap:10px}
+ .roomHead,.roomActions,.demoUsers{font-size:13px}
+ .seatMeter{width:78px;font-size:15px}
+ .seatMeter small{font-size:8px}
+ .roomActions .btn,.roomActions .mini,.teams .teamExplore,.demoUsers label,.inviteBar>div{width:100%}
+ .removeRoom{margin:0 auto}
+ .roomCard .requestTools{width:100%}
+ .requestTools button{flex:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ .roomCard{animation:reveal .32s ease-out backwards}
+ .seatMeter circle+circle{animation:seatFill .55s cubic-bezier(.22,.6,.3,1) backwards}
+ @keyframes seatFill{from{stroke-dasharray:0 100}}
+}

@@ -2,17 +2,27 @@
 import Hands from '../Hands.astro'
 import Backdrop from '../Backdrop.astro'
 import Brand from '../Brand.astro'
-import '@fontsource/anton/latin-400.css'
-import '@fontsource-variable/space-grotesk/index.css'
+import {getImage} from 'astro:assets'
+import heroic from '../assets/passes/heroic.png'
+import gold from '../assets/passes/gold.png'
+import silver from '../assets/passes/silver.png'
+import {passTier} from '../artwork.js'
 import '../style.css'
 import '../year.css'
 import '../backdrop.css'
+const designs=await Promise.all(Object.entries({heroic,gold,silver}).map(async ([name,src])=>{
+ const image=await getImage({src,format:'webp',quality:86})
+ return {tier:passTier(name),src:image.src}
+}))
 ---
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><link rel="icon" href="/corner.svg"/><title>Udhayam ’27 | Login / Register</title></head>
 <body>
 <Backdrop/>
-<header><Brand/><Hands/><button class="menu" data-action="menu" aria-expanded="false">☰ Menu</button><button data-action="help" class="help"><b>?</b> Need help?</button></header>
+<header><template id="brandArt"><Brand/></template><template id="yearArt"><Hands/></template><button class="menu" data-action="menu" aria-expanded="false">☰ Menu</button><button data-action="help" class="help"><b>?</b> Need help?</button></header>
+<template id="passArt">
+ {designs.map(({tier,src})=><img id={`design-${tier}`} src={src} alt="" />)}
+</template>
 <main></main>
 <footer><strong> KIT &nbsp; / &nbsp; COIMBATORE </strong><span>YOUR NEXT CHAPTER STARTS HERE.</span><button data-action="privacy">Privacy</button></footer>
 <dialog><button class="close" data-action="close" aria-label="Close">×</button><article></article></dialog>

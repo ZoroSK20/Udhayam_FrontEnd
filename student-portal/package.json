@@ -4,7 +4,10 @@
   "description": "",
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
-    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build"
+    "test": "node --test",
+    "check": "npm test && npm run build",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "postbuild": "node scripts/report-build.mjs"
   },
   "keywords": [],
   "author": "",
@@ -13,9 +16,7 @@
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
-    "@fontsource/inter": "^5.3.2",
     "astro": "^6.4.8",
-    "pdf-lib": "^1.17.1",
     "qrcode": "^1.5.4"
   }
 }

@@ -38,7 +38,8 @@ function modal(title,body,event){
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
 }
-const canDemo=import.meta.env.DEV && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+const freePreview=import.meta.env.PUBLIC_FREE_PREVIEW==='true'
+const canDemo=!freePreview&&import.meta.env.DEV && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
 let preview=false,demoTier='white',demo=null
 let student=null,events=[],rows=[],pending=new Set(),passes=[]
 let page=0,category=null,revision=0,saving=false
@@ -53,7 +54,8 @@ function conflictMessage(row){
  return '<p role="status">Time conflict with '+escape(row.name)+' · '+escape(row.category)+' · '+escape(row.department||row.venue)+' ('+escape(row.date)+' · '+escape(row.time)+' IST). Choose another time.</p>'+button('schedule'+rows.indexOf(row),'View schedule')
 }
 
-function login(message=''){
+function login(message='',initial=false){
+ if(freePreview&&!initial)return session(false,message)
  revision++
  document.querySelector('.registrationNotice')?.remove()
  preview=false
@@ -69,9 +71,9 @@ function login(message=''){
  dialog.querySelector('article').replaceChildren()
  stage(main,0,`<section class="login"><div class="inner">
  <h1>Login <span>/</span> Register</h1><p>Sign in to register for events, access your pass and view your schedule.</p>
- ${button('google',googleIcon+'Continue with Google')}
+ ${freePreview?'<div id="googleLogin"></div>':button('google',googleIcon+'Continue with Google')}
  ${canDemo?button('demo','<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8v8l6-4z" fill="currentColor" stroke-linejoin="round"/></svg>Try demo','btn red demoButton'):''}
- ${button('p1','Browse events →','link guestLink')}
+ ${freePreview?'<p>Preview only · Passes are free and cannot be used for festival entry.</p>':button('p1','Browse events →','link guestLink')}
  ${invite?.code?'<p>Team invite received. Sign in to review your invitation.</p>':''}
  <div role="status" class="loginStatus">${escape(message)}</div>
  </div><div class="stub"><div class="bar"></div><div>ADMIT ONE<br/>UDY – 2027</div></div></section>`)
@@ -85,8 +87,8 @@ function validateStudent(s){
   (s.pass?.status==='pending'||activePass({...s.pass,status:s.pass?.status??'active'}))
  return {...s,credential:s.pass,pass:personal?accountPass(s.pass):null}
 }
-async function session(signIn=false){
- login()
+async function session(signIn=false,message=""){
+ login(message,true)
  const request=revision
  const status=main.querySelector('.loginStatus')
  if(signIn)status.textContent='Connecting to sign-in…'
@@ -98,6 +100,14 @@ async function session(signIn=false){
   else profile(false)
  }catch(error){
   if(request!==revision)return
+  if(freePreview){
+   if(error.status!==401){status.textContent='Service unavailable. Please refresh and try again.';return}
+   try{
+    const {mountGoogle}=await import('./preview-login.js')
+    if(request===revision)await mountGoogle(status,msg=>session(false,msg))
+   }catch{status.textContent='Refresh to retry Google sign-in.'}
+   return
+  }
   if(error.status===401){
    if(signIn){
     saveInvite()
@@ -136,7 +146,7 @@ async function show(next,day,selectedCategory=null,initialAccount=null){
  page=next
  category=selectedCategory
  const user=student
- if(!user&&!preview&&next!==1)return login()
+ if(!user&&!preview&&(freePreview||next!==1))return login()
  dialog.close()
  frame('<p role="status">Loading '+pages[next].toLowerCase()+'…</p>')
  window.scrollTo(0,0)
@@ -217,7 +227,7 @@ function content(){
  }
  case 6:return s?.notifications?.map(n=>card('Update',n.title,'<p>'+escape(n.message)+'</p>')).join('')||card('Updates','No notifications yet','')
  case 7:return s?.certificates?.map((c,i)=>card('Certificate',c.name,button('certificate'+i,'Open certificate'))).join('')||card('Certificates','No certificates yet','<p>Eligible certificates will appear here after results.</p>'+browse())
- case 8:return card(s.id,s.name,escape(s.college)+button('edit','Edit profile')+button('history','Payment history')+button('help','Help & support'))
+ case 8:return card(s.id,s.name,escape(s.college)+button('edit','Edit profile')+(freePreview?'':button('history','Payment history'))+button('help','Help & support'))
  }
 }
 function overview(){
@@ -283,6 +293,7 @@ function activeTicket(expanded=false){
  ${pass?.upgradePending?'<span class="qrStatus" role="status">Upgrade pending</span>':''}</div></div>`
 }
 function upgradePrice(offer){
+ if(freePreview)return 'Free'
  return offer.upgradePricePaise===undefined?'Price at checkout':price(offer.upgradePricePaise)
 }
 function upgradeGallery(){
@@ -293,7 +304,7 @@ function upgradeGallery(){
   <div class="upgradeDetails">
    <h3>${passName(offer.tier)}</h3>
    ${offer.description?'<p>'+escape(offer.description)+'</p>':''}
-   <div class="upgradeCost"><span>${canDemo&&preview?'Demo upgrade':'Upgrade price'}</span><b>${upgradePrice(offer)}</b></div>
+   <div class="upgradeCost"><span>${canDemo&&preview?'Demo upgrade':freePreview?'Upgrade':'Upgrade price'}</span><b>${upgradePrice(offer)}</b></div>
    ${button('upgrade'+i,'Upgrade pass <span aria-hidden="true">↗</span><span class="zoomHint"> to '+passName(offer.tier)+'</span>','btn red')}
   </div>
  </article>`).join('')
@@ -320,7 +331,7 @@ function passGallery(){
  const options=passes.map((p,i)=>{
   const action=p.available===true?button('buy'+i,'Select pass →','btn red'):'<strong>Unavailable</strong>'
   return `<div class="tile">${artwork(p.tier)}
-  <h3>${passName(p.tier)} · ${price(p.pricePaise)}</h3>
+  <h3>${passName(p.tier)} · ${freePreview?'Free':price(p.pricePaise)}</h3>
   ${p.description?'<p>'+escape(p.description)+'</p>':''}${action}</div>`
  }).join('')
  return '<h3>Pass options</h3><div class="grid">'+(options||'<p>No passes currently on sale.</p>')+'</div>'
@@ -333,9 +344,9 @@ function reviewUpgrade(i){
  modal('Review upgrade',`<div class="upgradeReview">
   ${artwork(target.tier)}
   <div class="tierChange"><span>${passName(current)}</span><span aria-hidden="true">→</span><b>${passName(target.tier)}</b></div>
-  <div class="upgradeCost"><span>${demo?'Demo upgrade':'Upgrade price'}</span><b>${upgradePrice(target)}</b></div>
-  <p>${demo?'This changes your demo pass only. No payment will be taken.':'Your current QR stays valid until the upgrade is confirmed. Open My pass afterwards for your new QR.'}</p>
-  <div class="reviewActions">${button('close','Cancel','cancelUpgrade')}${button('confirmupgrade'+i,demo?'Confirm demo upgrade':'Continue to checkout →','btn red')}</div>
+  <div class="upgradeCost"><span>${demo?'Demo upgrade':freePreview?'Upgrade':'Upgrade price'}</span><b>${upgradePrice(target)}</b></div>
+  <p>${freePreview?'Your new pass replaces the current QR. Preview passes cannot be used for admission.':demo?'This changes your demo pass only. No payment will be taken.':'Your current QR stays valid until the upgrade is confirmed. Open My pass afterwards for your new QR.'}</p>
+  <div class="reviewActions">${button('close','Cancel','cancelUpgrade')}${button('confirmupgrade'+i,freePreview?'Activate upgrade →':demo?'Confirm demo upgrade':'Continue to checkout →','btn red')}</div>
  </div>`)
 }
 function confirmUpgrade(i){
@@ -359,7 +370,12 @@ async function passCheckout(offer,upgrade){
  const eligible=upgrade?canUpgrade(current.pass)&&current.pass.tier===student.pass?.tier:!current.pass
  const latest=eligible&&(upgrade?upgradeOptions(current.pass.tier,list):list).find(p=>p.id===offer.id)
  if(!current.profileComplete||!eligible||!sameOffer(offer,latest,upgrade)){
-  if(await show(2))modal('Pass options changed','<p>Review your current pass and the latest prices before continuing.</p>'+button('close','View passes'))
+  if(await show(2))modal('Pass options changed','<p>Review the available passes before continuing.</p>'+button('close','View passes'))
+  return
+ }
+ if(freePreview){
+  await api('/passes/activate',{passId:latest.id,fromTier:current.pass?.tier??null})
+  if(await show(2)&&student.pass?.tier===latest.tier)notifySuccess(passName(latest.tier)+' activated')
   return
  }
  if(upgrade)return checkout({passId:latest.id,fromTier:current.pass.tier},'/checkout/upgrade')
@@ -420,6 +436,7 @@ async function submit(operation){
  }finally{saving=false}
 }
 async function checkout(payload,path='/checkout'){
+ if(freePreview)throw Error('Payments disabled')
  const response=await api(path,payload)
  location.assign(checkoutUrl(required(response.checkoutUrl)))
 }
@@ -498,7 +515,7 @@ function startTeam(e,action,code=''){
 }
 const teamNotices={
  create:'Room created. Share the code with your team.',join:'Request sent. Waiting for the leader.',
- accept:'Member accepted',reject:'Request declined',delete:'Team deleted. Purchased passes are unchanged.'
+ accept:'Member accepted',reject:'Request declined',delete:'Team deleted. Personal passes are unchanged.'
 }
 function teamUpdated(action,fields,e){
  const room=teamFor(e)
@@ -528,6 +545,7 @@ async function teamMutation(action,e,fields,form){
   else result=await sendTeamAction(action,e,student,fields)
   if(result?.problem)return failure(result.problem)
   if(result?.checkoutUrl){
+   if(freePreview)throw Error('Payments disabled')
    location.assign(checkoutUrl(required(result.checkoutUrl)))
    return
   }
@@ -554,7 +572,7 @@ async function showEntries(room,e){
  const result=demo?demo.entries(room.id):(await api('/team-rooms/entry',{roomId:room.id,eventId:e.id})).entries
  const list=eligibleEntries(e,room,result)
  if(!list.length)return modal('Entry unavailable','<p>No active team entry pass is available. Refresh your registration or contact the organizer.</p>'+button('refresh','Refresh status'))
- modal(e.name,`<p>${demo?'Demo only. These codes are not valid for admission.':'Use the pass code or band QR at the sports gate.'}</p>`+
+ modal(e.name,`<p>${freePreview?'Preview codes are not valid for admission.':demo?'Demo only. These codes are not valid for admission.':'Use the pass code or band QR at the sports gate.'}</p>`+
   list.map(p=>`<div class="roomEntry"><small>Slot ${p.slot} · ${escape(p.name)}</small><strong>${escape(p.code)}</strong>
    ${!demo&&typeof p.bandQr==='string'&&p.bandQr?'<canvas class="ticketQR" role="img" aria-label="Band QR"></canvas>':''}</div>`).join('')+button('close','Close'))
  const entries=dialog.querySelectorAll('.roomEntry')
@@ -577,7 +595,7 @@ async function roomAction(action,i,index){
   catch{modal('Copy manually','<input readonly aria-label="Invitation" value="'+escape(value)+'">');dialog.querySelector('input').select()}
   return
  }
- if(action==='delete')return modal('Delete team?',`<p>This removes ${escape(room.name)} and its team registrations. Team entry codes will be revoked. Purchased passes stay with their owners.</p>`+button('remove'+i,'Delete team','btn red')+button('close','Cancel'))
+ if(action==='delete')return modal('Delete team?',`<p>This removes ${escape(room.name)} and its team registrations. Team entry codes will be revoked. Personal passes stay with their owners.</p>`+button('remove'+i,'Delete team','btn red')+button('close','Cancel'))
  if(action==='finalize')return modal('Finalize team?',`<p>Register all ${room.members.length} participants for ${escape(e.name)}? This locks the roster and closes pending requests.</p>
  ${e.fee?'<p>Event fee · '+price(e.fee)+'</p>':''}`+button('finish'+i,'Confirm team registration','btn red')+button('close','Cancel'))
  const fields={roomId:idOf(room.id)}
@@ -634,8 +652,8 @@ document.addEventListener('click',ev=>{
  switch(a){
  case 'menu':document.querySelector('.menu').setAttribute('aria-expanded',String(document.body.classList.toggle('open')));return
  case 'help':return modal('Need help?', '<p>Choose an event to register. For team events, create a room or enter the code from your leader. Manage requests under Registrations → My teams.</p><p>Use your own pass unless the event says the sports leader covers entry. The leader must finalize the roster before it appears in Schedule. All times are in IST.</p>')
- case 'privacy':return modal('Privacy','<p>Your profile and registrations are requested from the event service when you sign in. Sign out before leaving a shared device.</p>')
- case 'terms':return modal('Registration terms','<p>Provide accurate details and follow the eligibility requirements for each event. Registration is subject to availability and confirmation.</p>'+button('close','Return to form'))
+ case 'privacy':return modal('Privacy',freePreview?'<p>This preview uses your Google account identifier and a session cookie. Your profile, passes and registrations are stored separately from official festival records. Team rosters are shared with your team. Use fictional student details.</p>':'<p>Your profile and registrations are requested from the event service when you sign in. Sign out before leaving a shared device.</p>')
+ case 'terms':return modal('Registration terms',freePreview?'<p>Use fictional details only. This preview does not reserve festival places or grant admission.</p>'+button('close','Return to form'):'<p>Provide accurate details and follow the eligibility requirements for each event. Registration is subject to availability and confirmation.</p>'+button('close','Return to form'))
  case 'demo':
   if(import.meta.env.DEV&&canDemo&&!student&&!preview){
    const start=++revision
@@ -653,7 +671,8 @@ document.addEventListener('click',ev=>{
  case 'p':return i===9&&!student?login():i===9?submit(async()=>{await api('/auth/logout',{});login()}):show(i)
  case 'refresh':return refresh()
  case 'edit':return profile(true)
- case 'history':return modal('Payment history',student.payments?.map(p=>'<p>'+escape(p.name)+' · '+price(p.amountPaise)+' · '+escape(p.status)+'</p>').join('')||'No payments yet.')
+ case 'history':if(freePreview)return
+  return modal('Payment history',student.payments?.map(p=>'<p>'+escape(p.name)+' · '+price(p.amountPaise)+' · '+escape(p.status)+'</p>').join('')||'No payments yet.')
  case 'certificate':return submit(()=>{location.assign(checkoutUrl(required(student.certificates[i].url)))})
  case 'enrol':{
   if(!import.meta.env.DEV||!canDemo||!preview||!events[i])return
@@ -695,7 +714,7 @@ document.addEventListener('click',ev=>{
  case 'buy':{
   const p=passes[i]
   if(!student||student.pass||page!==2||p?.available!==true)return
-  return modal(passName(p.tier),artwork(p.tier)+'<p>'+escape(p.description)+'</p>'+button('pay'+i,p.pricePaise?'Pay '+price(p.pricePaise):'Continue to checkout','btn red'))
+  return modal(passName(p.tier),artwork(p.tier)+'<p>'+escape(p.description)+'</p>'+button('pay'+i,freePreview?'Activate pass →':p.pricePaise?'Pay '+price(p.pricePaise):'Continue to checkout','btn red'))
  }
  case 'pay':
   if(student&&!student.pass&&page===2&&passes[i]?.available===true)return submit(()=>passCheckout(passes[i],false))

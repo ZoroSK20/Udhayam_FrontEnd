@@ -4,3 +4,7 @@ dist/
 .env*
 .DS_Store
 .playwright-mcp/
+output/
+.wrangler/
+.dev.vars*
+cloudflare-preview/

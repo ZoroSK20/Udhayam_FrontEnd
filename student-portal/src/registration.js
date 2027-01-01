@@ -25,15 +25,16 @@ export function stage(main,step,html,editing=false){
  title.focus({preventScroll:true})
 }
 export function profileForm(main,student,onSave,editing){
+ const freePreview=import.meta.env.PUBLIC_FREE_PREVIEW==='true'
  const field=(name,label,placeholder,opts='',wide=false)=>`<label class="${wide?'full':''}">${label}<input name="${name}" required placeholder="${placeholder}" ${opts}></label>`
  stage(main,1,`<section class="profilePanel">
  <h1>${editing?'Edit your profile':'Complete your profile'}</h1>
  <div class="identity">${googleIcon}<div><strong>Google account</strong>
- <span>Enter your details to complete your student profile.</span></div></div>
+ <span>${freePreview?'Use fictional details only. This profile is for the preview.':'Enter your details to complete your student profile.'}</span></div></div>
  <p class="hint">All fields are required.</p>
  <form class="studentFields">
  ${field('name','Full name','Enter your name','autocomplete="name" maxlength="80"')}
- ${field('mobile','Mobile number','Enter 10 digits','type="tel" inputmode="tel" autocomplete="tel-national" maxlength="10" minlength="10" pattern="[0-9]{10}" title="Enter exactly 10 digits"')}
+ ${freePreview?'':field('mobile','Mobile number','Enter 10 digits','type="tel" inputmode="tel" autocomplete="tel-national" maxlength="10" minlength="10" pattern="[0-9]{10}" title="Enter exactly 10 digits"')}
  ${field('college','College name','Enter your college name','autocomplete="organization" maxlength="120"',true)}
  ${field('department','Department','Enter your department','maxlength="90"')}
  <label>Year of study<select name="year" required><option value="">Select your year of study</option>${['First year','Second year','Third year','Fourth year','Fifth year','Sixth year'].map(y=>`<option>${y}</option>`).join('')}</select></label>
@@ -54,7 +55,7 @@ export function profileForm(main,student,onSave,editing){
   return fields
  }
  const mobile=form.elements.namedItem('mobile')
- mobile.addEventListener('paste',event=>{
+ mobile?.addEventListener('paste',event=>{
   if(!event.clipboardData)return
   event.preventDefault()
   const digits=event.clipboardData.getData('text').replace(/[^0-9]/g,'')

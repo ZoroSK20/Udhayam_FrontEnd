@@ -193,3 +193,9 @@ At scan time independently verify the pass token, current registration, active a
 ### Local practice
 
 Use Try demo, Explore events, Technical, Project Expo (EEE), Register and Create team room. Switch to Student 2 in Registrations > My teams, select the room invitation and send the request. Switch to Student 1 to approve and finalize. Check both schedules. Student 3 starts without a pass. Try this student in a Sports room to test the exemption. Bio Hunt requires demo Gold or Heroic. Sports also offers Register full roster. In the demo, DEMO2 through DEMO16 identify other local students. The 16 test identities cover the largest example roster. Everything stays in memory in one tab. Reload or exit to reset. No WhatsApp invitations, working gate credentials or payments are produced in demo mode.
+
+## Cloudflare payment-free preview
+
+Build the portal with `PUBLIC_FREE_PREVIEW=true npm run build` for the isolated preview. Use the student-portal subdirectory as the working directory. This opt-in frontend always uses same-origin /api. It hides anonymous browsing, local test identities, phone collection, payment history and checkout. Leave the flag unset for the normal backend.
+
+The preview needs its own server and storage. GET /api/auth/google returns a Google web client ID and a short-lived, cookie-bound nonce. The browser renders Google's official button and POSTs the returned credential to /api/auth/google. The server must verify signature, issuer, audience, nonce, expiry and identity before setting the session cookie. GET /api/me must return 401 for signed-out visitors. All other student requests, including event reads, require an authenticated session. POST /api/passes/activate accepts passId and fromTier and issues a free preview pass or upgrade. No preview token authorizes festival entry. Never connect this version to the festival's payment or gate service.

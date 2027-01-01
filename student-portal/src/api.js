@@ -1,4 +1,4 @@
-const base=(import.meta.env?.PUBLIC_API_BASE_URL||'/api').replace(/\/+$/,'')
+const base=import.meta.env?.PUBLIC_FREE_PREVIEW==='true'?'/api':(import.meta.env?.PUBLIC_API_BASE_URL||'/api').replace(/\/+$/,'')
 export const endpoint=path=>base+path
 export async function api(path,body,method=body?'POST':'GET'){
  const controller=new AbortController()

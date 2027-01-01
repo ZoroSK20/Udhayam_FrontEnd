@@ -40,6 +40,7 @@ main{flex:1;display:grid;grid-template-columns:226px minmax(0,1fr)}
 h1{font-size:clamp(35px,9vw,52px);letter-spacing:-.5px}
 h1 span,.tile small,dialog small,.stat svg{color:var(--coral)}
 .login p{max-width:320px;margin:16px auto 26px}
+#googleLogin{max-width:350px;margin-inline:auto;min-height:40px}
 .btn,input,select,.explore{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;color:var(--ink);background:var(--paper);border:1px solid transparent;border-radius:9px;min-height:50px;padding:12px}
 .btn.red{background:var(--red);color:white}.btn.red:hover{background:#e02231}.explore{background:var(--gold)}
 .btn:hover,.explore:hover{background:#ffe09a;transform:translateY(-2px)}
